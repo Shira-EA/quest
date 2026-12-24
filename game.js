@@ -1,5 +1,5 @@
 // The small game for quiet moments (offered by index.html): the frame every game shares. The games themselves are in games.js.
-// Nothing here touches tasks, XP or rewards: only the best scores are saved, on this device.
+// Nothing here touches tasks, levels or rewards: only the best scores are saved, on this device.
 // Easy on the battery: a still picture until someone presses Play, and it stops when it's over, paused or in the background.
 import { GAMES } from "./games.js";
 const CSS = `.game .gbox{position:relative;width:min(340px,100%);height:min(430px,100%);overflow:hidden;border-radius:14px;background:#14141c;color:#fff}

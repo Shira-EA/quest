@@ -124,13 +124,13 @@ const ladder = (...ranks) => ranks.map((r, i) => ({ level: LEVELS[i], scale: [0,
 
 const THEMES = {
   space: {
-    name: "Space", icon: "🚀",
+    name: "Space",
     light: { bg: "#eef4fb", line: "#dde6f0", border: "#c9d4e1", accent: "#1971c2", ok: "#cc4a06", "fuel-a": "#ff8a3d", "fuel-b": "#ffd43b", "sky-a": "#cfe5fb", "sky-b": "#f1f8ff", frame: "#155d9e", pop: "#cc4a06" },
     dark: { bg: "#10151c", card: "#19202a", line: "#263040", border: "#34404f", accent: "#3d94e6", "on-accent": "#04121f", ok: "#ff8a3d", "on-ok": "#1f0d00" },
     outline: "#8a99ab", colors: {}, helper: ASTRO, visor: [2, 1, 4, 2],
     crew: ["#e8590c", "#7048e8", "#2f9e44", "#d6336c", "#0c8599", "#cc7a00"].map(c => ({ h: c, p: c })),
     says: ["Hi!", "Hey boss!", "On it!", "Back to work!", "Coffee? ☕", "All systems go!", "Whee!", "You got this!", "🚀"],
-    words: { gauge: "Fuel", go: "Blast off!", grab: "Got it!", bonk: "Oof!", miss: "Whoa!", onward: "Onward 🚀", claim: "🚀 Claim now", win: "Mission complete" },
+    words: { go: "Blast off!", grab: "Got it!", bonk: "Oof!", miss: "Whoa!", onward: "Onward 🚀", claim: "🚀 Claim now", win: "Mission complete" },
     prize: GIFT, prizeColors: {}, rain: ["⭐", "🚀", "🪐"],
     smoke: ["#ced4da", "#adb5bd", "#e9ecef"], jet: ["#ff8a3d", "#ffd43b"],
     fire: { row: 19 }, seats: [[.12, 1], [.62, 1]],
@@ -151,7 +151,7 @@ const THEMES = {
   },
 
   west: {
-    name: "Wild West", icon: "🤠",
+    name: "Wild West",
     light: { bg: "#fbf3e6", line: "#eee0c8", border: "#d9c5a3", muted: "#6b5a45", accent: "#9a3412", ok: "#2c6e49", "fuel-a": "#d9480f", "fuel-b": "#ffc94d", "sky-a": "#fce0b8", "sky-b": "#fff6e5", frame: "#9a3412", pop: "#b3350f" },
     dark: { bg: "#19120c", card: "#241a12", line: "#3a2c1f", border: "#4f3d2c", muted: "#c0ab93", accent: "#f0935a", "on-accent": "#241004", ok: "#8bc34a", "on-ok": "#142000" },
     outline: "#5a4030", colors: { s: "#f0c39b", m: "#5b3a1e", j: "#3b5b8c", t: "#4a2c17", n: "#7a4a21", B: "#c98f4e", G: "#4f9152", L: "#8cc68a", g: "#5c636a" }, helper: COWBOY,
@@ -159,7 +159,7 @@ const THEMES = {
       { h: "#8a4b16", p: "#e03131", c: "#f5e6c8", a: "#f5e6c8" }, { h: "#343a40", p: "#1c7ed6", c: "#e9ecef", a: "#e9ecef", s: "#8d5a3a", m: "#241509" }, { h: "#a61e4d", p: "#ffd43b", c: "#fbd5e0", a: "#fbd5e0", m: "#f0c39b" },
       { h: "#2c6e49", p: "#e8590c", c: "#d8efd3", a: "#d8efd3", s: "#c98d62" }, { h: "#5f3dc4", p: "#ffd43b", c: "#e5dbff", a: "#e5dbff", m: "#b5651d" }, { h: "#b3350f", p: "#0c8599", c: "#ffe8cc", a: "#ffe8cc", s: "#a86b42", m: "#a86b42" }],
     says: ["Howdy!", "Giddy up!", "On it, boss!", "Yee-haw!", "Hold your horses!", "Saddle up!", "You got this!", "🤠"],
-    words: { gauge: "Grit", go: "Yee-haw!", grab: "Got it!", bonk: "Dagnabbit!", miss: "Whoa, Nelly!", onward: "Ride on 🤠", claim: "🤠 Claim now", win: "Well done, partner" },
+    words: { go: "Yee-haw!", grab: "Got it!", bonk: "Dagnabbit!", miss: "Whoa, Nelly!", onward: "Ride on 🤠", claim: "🤠 Claim now", win: "Well done, partner" },
     prize: STRONGBOX, prizeColors: { Y: "#b5723a", r: "#7a4a21", D: "#ffd43b" }, rain: ["🤠", "🌵", "⭐"],
     smoke: ["#e6cfa8", "#d3b483", "#f3e4c8"], jet: ["#d3b483", "#f3e4c8"],
     fire: { row: -4, up: true, len: 3 }, seats: [[.04, .95], [.7, .5]],
@@ -185,7 +185,7 @@ const THEMES = {
   },
 
   temple: {
-    name: "Lost Temple", icon: "🧭",
+    name: "Lost Temple",
     light: { bg: "#f2f5ea", line: "#dfe5d0", border: "#c4ceb0", muted: "#59634d", accent: "#2b6a45", ok: "#955300", "fuel-a": "#5c940d", "fuel-b": "#ffd43b", "sky-a": "#d3e8c5", "sky-b": "#f8fbee", frame: "#2b6a45", pop: "#955300" },
     dark: { bg: "#0f150f", card: "#182118", line: "#28352a", border: "#3a4a3b", muted: "#a5b3a0", accent: "#6fbf87", "on-accent": "#06170c", ok: "#f0b429", "on-ok": "#241800" },
     outline: "#4b4433", colors: { s: "#f0c39b", n: "#5b3a1e", w: "#fdf6e3", c: "#a9793f", a: "#a9793f", j: "#c2ab7d", t: "#4a2c17", B: "#8a5a2b", P: "#f3dfb0", G: "#7fae6a" }, helper: DIGGER,
@@ -193,7 +193,7 @@ const THEMES = {
       { h: "#8a5a2b" }, { h: "#2b6a45", c: "#6d7f45", a: "#6d7f45", s: "#8d5a3a" }, { h: "#a04747", c: "#8f6a86", a: "#8f6a86" },
       { h: "#3f5f8a", c: "#7a8fa8", a: "#7a8fa8", s: "#c98d62" }, { h: "#955300", c: "#d1a25a", a: "#d1a25a", s: "#a86b42" }, { h: "#5b4a78", c: "#a9793f" }],
     says: ["Hello!", "On it!", "X marks the spot!", "Don’t touch that!", "Snakes? Where?", "What a find!", "This way!", "You got this!", "🧭"],
-    words: { gauge: "Fuel", go: "Take off!", grab: "Got it!", bonk: "Oof!", miss: "Wait for me!", onward: "Onward 🧭", claim: "🧭 Claim now", win: "Treasure found" },
+    words: { go: "Take off!", grab: "Got it!", bonk: "Oof!", miss: "Wait for me!", onward: "Onward 🧭", claim: "🧭 Claim now", win: "Treasure found" },
     prize: TREASURE, prizeColors: { Y: "#9a6430", r: "#ffd43b", D: "#5b3a1e" }, rain: ["💎", "🪙", "🏺"],
     smoke: ["#e9ecef", "#dee2e6", "#f8f9fa"], jet: ["#d8c9a0", "#f3e8cc"],
     seats: [[.16, 1], [.72, .5]],
@@ -217,7 +217,7 @@ const THEMES = {
   },
 
   snacks: {
-    name: "Office Snacks", icon: "☕",
+    name: "Office Snacks",
     light: { bg: "#fdf4f2", line: "#f3e0db", border: "#e2c6be", muted: "#6f5650", accent: "#b3264a", ok: "#7a4a21", "fuel-a": "#7a4a21", "fuel-b": "#ffb38a", "sky-a": "#ffdbe3", "sky-b": "#fff8f3", frame: "#b3264a", pop: "#7a4a21" },
     dark: { bg: "#191113", card: "#25191c", line: "#3b2930", border: "#523a43", muted: "#c4abb0", accent: "#ff8fab", "on-accent": "#2b0713", ok: "#f0b777", "on-ok": "#2a1600" },
     outline: "#6b4a3f", colors: { w: "#fffaf2", o: "#a47551", C: "#d9954a", Y: "#ffd166", R: "#d9381e", n: "#4a2c17", P: "#f783ac", G: "#51a36b", h: "#e9dccb" }, helper: COFFEE,
@@ -225,7 +225,7 @@ const THEMES = {
       { rows: COFFEE, h: "#2f8f6b", a: "#2f8f6b" }, { rows: PIZZA, h: "#c0392b", a: "#d9954a" }, { rows: DONUT, h: "#e64980", a: "#e64980" },
       { rows: COFFEE, h: "#b3264a", a: "#b3264a" }, { rows: DONUT, h: "#8a4b2a", a: "#8a4b2a", k: "#fff3e0" }, { rows: PIZZA, h: "#c0392b", a: "#d9954a" }],
     says: ["Hi!", "Coffee? ☕", "Slice of help?", "On it, boss!", "Snack break?", "Donut worry!", "Freshly brewed!", "You got this!", "🍕"],
-    words: { gauge: "Buzz", go: "Order up!", grab: "Got it!", bonk: "Splat!", miss: "Wait for me!", onward: "Refill ☕", claim: "☕ Claim now", win: "Order complete" },
+    words: { go: "Order up!", grab: "Got it!", bonk: "Splat!", miss: "Wait for me!", onward: "Refill ☕", claim: "☕ Claim now", win: "Order complete" },
     prize: LUNCH, prizeColors: { Y: "#e3b27a", D: "#c08a50", r: "#b3264a" }, rain: ["☕", "🍕", "🍩"],
     smoke: ["#f1e6dc", "#e3d2c3", "#ffffff"], jet: ["#c08a50", "#ffd166"],
     fire: { row: 18 }, seats: [[.1, .95], [.5, .9]],
@@ -246,7 +246,7 @@ const THEMES = {
   },
 
   flowers: {
-    name: "Flower Shop", icon: "🌷",
+    name: "Flower Shop",
     light: { bg: "#f8f3fb", line: "#eadff2", border: "#d2c0e0", muted: "#62566e", accent: "#7b3fa0", ok: "#2f7a4c", "fuel-a": "#c2408a", "fuel-b": "#ffb3d1", "sky-a": "#f0e2fa", "sky-b": "#fff5fb", frame: "#7b3fa0", pop: "#b0286e" },
     dark: { bg: "#15111a", card: "#201a27", line: "#32293c", border: "#473a55", muted: "#b9abc6", accent: "#c99be8", "on-accent": "#230a35", ok: "#7ccf95", "on-ok": "#06200f" },
     outline: "#584863", colors: { s: "#f0c39b", m: "#6b3f22", j: "#a8a29a", w: "#fffdf8", t: "#5b3a1e", G: "#4f9a52", n: "#8a5a36", B: "#c98f5e", P: "#f06595", q: "#c2255c", v: "#8f6be0", d: "#a61e2c", o: "#7d93a6", D: "#e67700" }, helper: FLORIST,
@@ -254,7 +254,7 @@ const THEMES = {
       { h: "#b9772e", p: "#f06595", c: "#8f6be0", a: "#f0c39b" }, { rows: BEE, h: "#a86400", a: "#343a40" }, { h: "#c2255c", p: "#ffd43b", c: "#2f9e6e", a: "#8d5a3a", s: "#8d5a3a", m: "#241509" },
       { rows: BUTTERFLY, h: "#d6569a", p: "#ffd43b", a: "#343a40" }, { rows: GARDENER, h: "#2f7a4c", c: "#4a78b0", a: "#4a78b0" }, { h: "#7b3fa0", p: "#fff", c: "#e8803a", a: "#d9a066", s: "#d9a066", m: "#b0451c" }],
     says: ["Hi there!", "Smells lovely!", "On it!", "Fresh cut!", "Bee right back!", "Bloom on!", "Just picked!", "You got this!", "🌷"],
-    words: { gauge: "Bloom", go: "Up we grow!", grab: "Got it!", bonk: "Oh, petals!", miss: "Wait for me!", onward: "Keep growing 🌷", claim: "🌷 Claim now", win: "In full bloom" },
+    words: { go: "Up we grow!", grab: "Got it!", bonk: "Oh, petals!", miss: "Wait for me!", onward: "Keep growing 🌷", claim: "🌷 Claim now", win: "In full bloom" },
     prize: FLOWER_BOX, prizeColors: { r: "#e64980", D: "#c2255c", v: "#8f6be0", P: "#f783ac", G: "#4f9a52" }, rain: ["🌸", "🌷", "🦋"],
     smoke: ["#ffd6e6", "#ead9ff", "#ffffff"], jet: ["#f783ac", "#ffd43b"], // it takes off in a cloud of petals
     seats: [[.2, 1], [.68, .92]],
