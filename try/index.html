@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Task Quest TEST</title><meta name="robots" content="noindex">
+<meta name="description" content="A to-do list where finished tasks earn levels and rewards. Free, no sign-up.">
+<meta property="og:title" content="Task Quest"><meta property="og:description" content="A to-do list where finished tasks earn levels and rewards. Free, no sign-up."><meta property="og:image" content="https://shira-ea.github.io/quest/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1c7ed6">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Task Quest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark} /* the colors come from themes.js */
+*{box-sizing:border-box}
+[hidden]{display:none!important} /* hidden always wins over a display rule */
+/* Type: 16px for what people wrote, 13px for everything small */
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+main{position:relative;z-index:1;max-width:max(560px,min(700px,100vw - 320px));margin:0 auto;padding:16px} /* leaves side room for the crew on computers */
+h1{font-size:20px;line-height:1.2;margin:0}
+h2{font-size:17px;line-height:1.3;margin:0 0 8px}
+.small{font-size:13px;color:var(--muted)}
+.grow{flex:1;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+.roomy{padding:14px}
+
+/* Buttons. Default = filled; .ok = filled in the action color; .ghost = outlined; .link = text only; .chip = one of a few choices */
+button,.chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid transparent;border-radius:10px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:15px;font-weight:600;line-height:1.2;cursor:pointer}
+button.ok{background:var(--ok);color:var(--on-ok)}
+button.ghost,.chip{background:var(--card);color:var(--text);border-color:var(--border)}
+button.link{background:transparent;color:var(--muted);padding:0 10px;font-weight:500}
+button.icon{flex:none;width:40px;padding:0;background:transparent;color:var(--text);font-size:22px;line-height:1}
+.chip{position:relative;height:38px;padding:0 12px;border-radius:19px;font-size:14px}
+.chip.on{background:color-mix(in srgb,var(--accent) 7%,var(--card));border-color:var(--accent);color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px 6px}
+.chip input{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;opacity:0;cursor:pointer} /* the phone's own calendar, under "Pick a date" */
+@media (hover:hover){button:hover{background:color-mix(in srgb,var(--accent) 80%,var(--text))}button.ok:hover{background:color-mix(in srgb,var(--ok) 80%,var(--text))}
+button.ghost:hover,.chip:hover,button.tab:not(.on):hover{color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--card));border-color:var(--accent)}
+button.link:hover,button.icon:hover{background:transparent;color:var(--accent)}summary:hover{color:var(--accent)}}
+button:active{filter:brightness(.92)}button:disabled{opacity:.35;pointer-events:none}
+button:focus-visible,summary:focus-visible,.what:focus-visible,.chip:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+input,textarea{width:100%;min-width:0;height:44px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:16px}
+textarea{display:block;height:auto;padding:9px 12px;line-height:24px;resize:none;overflow:hidden}
+input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+::placeholder{color:var(--muted);opacity:1}
+
+/* Top: name and menu, then the level with a helper beside their vehicle (tap them to play) */
+.top{padding:10px 8px 12px 14px}
+.bar{display:flex;align-items:center;justify-content:space-between}
+button#menuBtn{letter-spacing:1px;font-weight:800}
+.level{display:flex;align-items:flex-end;gap:12px;padding-right:6px}
+.level b{font-size:15px;line-height:1.3}
+.meter{height:10px;margin:7px 0 3px;border-radius:5px;background:var(--line);overflow:hidden}
+.meter div{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--fuel-a),var(--fuel-b));transition:width .6s}
+button#ship{flex:none;align-items:flex-end;gap:7px;height:auto;padding:0;background:transparent;border-radius:6px}
+#ship svg{display:block}
+@media (hover:hover){#ship:hover .ride{transform:translateY(-3px)}}
+#ship.ready .ride{animation:rumble .15s linear 14}
+#ship.launched .ride{visibility:hidden}
+#ship.cheer .pal{animation:hop .5s ease-out}
+@keyframes rumble{50%{transform:translateX(1px)}}
+@keyframes hop{35%{transform:translateY(-11px)}70%{transform:none}84%{transform:translateY(-4px)}}
+@media (max-width:360px){.level{gap:8px}#ship svg{height:46px;width:auto}#ship .pal svg{height:35px}}
+
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+button.tab{padding:0 6px;background:var(--card);border-color:var(--line);color:var(--text)}
+button.tab.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e03131;color:#fff;font-size:12px;line-height:18px}
+form.add{display:flex;gap:8px;margin-bottom:12px}
+form.add input{height:48px;border-radius:12px}
+form.add button{flex:none;height:48px;border-radius:12px}
+#addTo{margin:-2px 0 12px}
+
+/* A task: a circle to tick it, and the rest opens it */
+.group{margin:16px 4px 7px;font-size:14px;font-weight:700;color:var(--muted);overflow-wrap:anywhere}
+.item{display:flex;align-items:center;min-height:56px;border-top:1px solid var(--line);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.item:first-child{border-top:0}
+button.tick{flex:none;align-self:stretch;width:52px;height:auto;padding:0;background:transparent;border-radius:13px}
+.o{display:grid;place-items:center;width:26px;height:26px;border:2.5px solid color-mix(in srgb,var(--muted) 80%,var(--card));border-radius:50%;font-size:14px;font-weight:800;line-height:1;color:transparent}
+.tick.on .o{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
+@media (hover:hover){.tick:not(.on):hover .o{border-color:var(--ok);color:var(--ok)}}
+.tick:not(.on):active .o{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 25%,var(--card))}
+.what{flex:1;min-width:0;padding:11px 14px 11px 0;border-radius:6px}
+.title{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-weight:600;line-height:1.35;color:var(--title)}
+.what .small{margin-top:2px;overflow-wrap:anywhere}
+.what .who{color:var(--accent);font-weight:600}
+.item.done .title{font-weight:500;color:var(--muted);text-decoration:line-through}
+.item.new .o{animation:tick .35s ease-out}
+@keyframes tick{0%{transform:scale(.5)}60%{transform:scale(1.2)}}
+.open,.open .tick~*{cursor:pointer}
+@media (hover:hover){.open:hover{background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.moves::after{content:"⋮⋮";padding:0 14px 0 4px;color:transparent;font-weight:900;cursor:grab}.moves:hover::after{color:var(--muted)}}
+.dragging{opacity:.4}
+.dropline{height:4px;border-radius:2px;background:var(--accent)}
+.empty{padding:16px 14px;font-size:15px;color:var(--muted)}
+summary{padding:9px 4px;margin-bottom:2px;cursor:pointer;color:var(--muted);font-size:14px;font-weight:600}
+.center{text-align:center;margin:14px 0}
+a.inlink{display:inline-block;max-width:100%;margin:0 2px;padding:0 7px;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--card));background:color-mix(in srgb,var(--accent) 8%,var(--card));color:var(--accent);font-size:.85em;font-weight:600;line-height:1.6;text-decoration:none;vertical-align:bottom;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* a link: a short label of where it goes */
+
+/* Pop-ups: a small question in the middle, or a sheet from the bottom (in the middle on bigger screens) */
+.modal{position:fixed;inset:0;z-index:90;background:rgba(8,16,32,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-card{width:100%;max-width:420px;max-height:100%;padding:20px;overflow-y:auto;overscroll-behavior:contain;border-radius:16px;background:var(--card);outline:none}
+.modal-card p{margin:0 0 14px;white-space:pre-line}.modal-card ol{margin:8px 0 12px;padding-left:20px}.modal-card li{margin:4px 0}
+.acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sheet{align-items:flex-end;padding:calc(24px + env(safe-area-inset-top,0px)) 0 0}
+.sheet .modal-card{max-width:560px;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media (min-width:700px){.sheet{align-items:center;padding:16px}.sheet .modal-card{max-width:470px;border-radius:16px}}
+.shead{display:flex;align-items:flex-start;margin-right:-10px}
+.modal-card>.shead{position:sticky;top:-10px;z-index:1;background:var(--card)} /* the title and the × stay in view */
+.shead h2{flex:1;margin:0;padding:8px 0;font-size:19px}
+.lab{margin:16px 0 7px;font-size:13px;font-weight:600;color:var(--muted)}
+.hint{margin-top:7px}
+/* A task, opened */
+.shead button.tick{align-self:flex-start;width:40px;height:44px;margin-left:-7px}
+.shead textarea{flex:1;padding:8px 6px;margin-top:1px;border-color:transparent;background:transparent;font-size:19px;font-weight:700;color:var(--title)}
+@media (hover:hover){.shead textarea:hover,.step textarea:hover{border-color:var(--border)}}
+.shead textarea:focus,.step textarea:focus{border-color:var(--accent)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
+.week .chip{padding:0;font-size:13px}
+.step{display:flex;align-items:flex-start}
+.step button.tick{align-self:flex-start;width:36px;height:40px;margin-left:-5px}
+.step .o{width:22px;height:22px;font-size:12px}
+.step textarea{flex:1;padding:7px 6px;border-color:transparent;background:transparent}
+.step .on+textarea{color:var(--muted);text-decoration:line-through}
+.step button.icon,.line button.icon{width:36px;color:var(--muted);font-size:19px}
+input.newstep{border-style:dashed}
+.newstep::placeholder{color:var(--accent);font-weight:600}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button.danger{margin:14px 0 0 -10px;color:var(--bad);font-weight:600}
+@media (hover:hover){button.danger:hover{color:var(--bad);text-decoration:underline}}
+/* The menu */
+button.entry{display:flex;justify-content:flex-start;gap:14px;width:100%;height:auto;min-height:54px;padding:9px 4px;border-radius:0;border-top:1px solid var(--line);background:transparent;color:var(--text);font-size:16px;text-align:left}
+.entry>span:first-child{flex:none;width:28px;font-size:21px;text-align:center}
+.entry .small{display:block;margin-top:1px;font-weight:400}
+@media (hover:hover){button.entry:hover{background:color-mix(in srgb,var(--accent) 6%,var(--card));color:var(--accent)}}
+.line{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.line:first-child{border-top:0}.line button{flex:none}
+#rewardList .line{padding:3px 0;border:0}
+
+/* Rewards */
+#rewardList textarea{field-sizing:content;min-height:44px}
+.reward{display:flex;align-items:center;gap:12px;padding:14px;border-color:color-mix(in srgb,#fab005 45%,var(--card));border-left:4px solid #fab005;background:color-mix(in srgb,#ffd43b 12%,var(--card))}
+.reward .small{color:#b23a08;font-weight:700}
+@media (prefers-color-scheme:dark){.reward .small{color:#ffa94d}}
+.reward svg{display:block}.reward button{flex:none}
+
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;display:flex;align-items:center;gap:4px;width:min(420px,calc(100% - 32px));min-height:48px;padding:4px 6px 4px 14px;border-radius:12px;background:#1a1d23;color:#fff;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast span{flex:1;min-width:0}
+.toast button.link,.toast button.link:hover{color:#ffb380;font-weight:600}
+/* Theme picker: each card wears its own theme's light colors */
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+button.theme{flex-direction:column;gap:8px;height:auto;padding:12px 6px 10px;border:2px solid var(--border);border-radius:12px;background:var(--c-bg);color:var(--c-ink);font-size:14px;font-weight:700}
+button.theme .pair{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:66px}
+button.theme:last-child:nth-child(odd){grid-column:1/-1}
+button.theme.on{border-color:var(--c-ink);box-shadow:0 0 0 2px var(--c-ink)}
+@media (hover:hover){button.theme:hover{background:color-mix(in srgb,var(--c-ink) 14%,var(--c-bg));border-color:var(--c-ink)}}
+
+/* The crew at work beside the list (computers only) */
+.crew{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+body.over-crew{cursor:pointer}
+/* Level up: a full-screen show with a countdown, then confetti and maybe a card */
+.blast{position:fixed;inset:0;width:100%;height:100%;z-index:200;pointer-events:none}
+.countdown{position:fixed;inset:0;z-index:201;display:grid;place-items:center;pointer-events:none;font-size:clamp(4.5rem,20vw,10rem);font-weight:800;color:var(--accent);text-shadow:0 4px 0 var(--card),0 0 30px color-mix(in srgb,var(--accent) 35%,transparent)}
+.countdown.go{color:var(--ok);font-size:clamp(3rem,13vw,7rem)}
+.countdown.pop{animation:cdpop .7s ease-out both}
+@keyframes cdpop{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:.85}}
+/* "Blast off!" pops, then fades so the action is easy to see */
+.countdown.go.pop{animation:cdgo 1.4s ease-out both}
+@keyframes cdgo{0%{transform:scale(.3);opacity:0}20%{transform:scale(1.15);opacity:1}55%{transform:scale(1);opacity:1}100%{transform:scale(1.25);opacity:0}}
+/* The level's reward: a light pixel card in the theme's colors (stepped pixel border, pixel clouds) */
+.reward-modal{background:rgba(17,25,56,.45)}
+.reward-card{position:relative;max-width:340px;width:100%;max-height:100%;overflow-y:auto;padding:20px 20px 18px;text-align:center;color:#1a1d23;border-radius:0;
+  background:linear-gradient(var(--sky-a),var(--sky-b) 70%);
+  box-shadow:-4px 0 0 0 var(--frame),4px 0 0 0 var(--frame),0 -4px 0 0 var(--frame),0 4px 0 0 var(--frame),0 12px 0 0 color-mix(in srgb,var(--frame) 25%,transparent);
+  animation:rewardIn .5s cubic-bezier(.2,1.4,.4,1) both}
+.reward-kicker{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--frame)}
+.reward-art{display:block;margin:8px auto 2px;width:132px;height:124px}
+.reward-sub{font-size:13px;color:#5a6573}
+.reward-name{margin:2px 0 16px;font-size:26px;font-weight:800;line-height:1.2;color:var(--pop);text-shadow:2px 2px 0 #ffd43b;overflow-wrap:anywhere}
+.reward-card .acts{justify-content:center;gap:10px}
+.reward-card button.ok{height:38px;padding:0 18px;font-size:14px}
+.reward-card button.link{color:#5a6573}
+.promo-art{display:flex;justify-content:center;margin:10px 0 6px}
+.promo-art svg{animation:promoShip 1.4s cubic-bezier(.2,1.4,.4,1) both, promoFloat 2.4s ease-in-out 1.4s infinite}
+.promo-note{margin-bottom:16px}
+@keyframes promoShip{0%{transform:translateY(60px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+@keyframes promoFloat{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.promo-art svg{animation:none}}
+@keyframes rewardIn{0%{transform:scale(.6) translateY(20px);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.reward-card{animation:none}}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:100;overflow:hidden;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.lvl{position:absolute;top:45%;left:0;right:0;text-align:center;font-size:clamp(2.6rem,12vw,4.5rem);font-weight:800;color:var(--accent);text-shadow:0 0 28px var(--accent),0 2px 12px rgba(0,0,0,.4);animation:pop .8s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.p{position:absolute;top:-5%;font-size:1.4rem}
+.fall{animation:fall 2.5s linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+.rise{top:auto;bottom:-10%;animation:rise 2.5s ease-in forwards}
+@keyframes rise{to{transform:translateY(-115vh)}}
+.spin{animation:spin 2.5s ease-out forwards}
+@keyframes spin{from{transform:translateX(-50%) rotate(0) scale(.2)}to{transform:translateX(-50%) rotate(720deg) scale(1.6)}}
+.sub{position:absolute;top:calc(45% + 5rem);left:0;right:0;text-align:center;font-size:1.1rem;font-weight:600;color:var(--text);text-shadow:0 0 10px var(--card),0 0 4px var(--card)}
+.flash{position:absolute;inset:0;background:radial-gradient(circle,color-mix(in srgb,var(--fuel-a) 45%,transparent),transparent 70%);animation:flash 1s ease-out forwards}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+.boomLate{animation:boomLate 1.6s ease-out both}
+@keyframes boomLate{0%{transform:translate(0,0) scale(.5);opacity:0}1%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fx .p,.flash{display:none}.lvl{animation:none}}
+@media (prefers-reduced-motion:reduce){.sheet .modal-card,.item.new .o,#ship.ready .ride,#ship.cheer .pal{animation:none}}
+</style>
+<style id="skin"></style>
+<script src="themes.js"></script>
+</head>
+<body>
+<main>
+  <header class="card top">
+    <div class="bar"><h1>Task Quest TEST</h1><button class="icon" id="menuBtn" title="Menu" aria-label="Menu">···</button></div>
+    <div class="level">
+      <div class="grow"><b id="levelName"></b><div class="small" id="levelLeft"></div><div class="meter"><div id="meter" style="width:0"></div></div></div>
+      <button id="ship"><span class="pal"></span><span class="ride"></span></button>
+    </div>
+  </header>
+  <nav class="tabs"><button class="tab" id="tabToday">Today</button><button class="tab" id="tabLater">Later</button><button class="tab" id="tabRewards">Rewards <span class="badge" id="rewardsCount" hidden></span></button></nav>
+  <div id="listView">
+    <form class="add" id="addForm"><input id="addBox" enterkeyhint="done" autocapitalize="sentences" autocomplete="off" dir="auto"><button>Add</button></form>
+    <div class="chips" id="addTo" hidden></div>
+    <div id="lists"></div>
+    <details id="doneToday" open><summary></summary><div class="card"></div></details>
+    <details id="doneBefore"><summary></summary><div class="card"></div></details>
+    <div class="small center" id="record"></div>
+  </div>
+  <div id="rewardsView" hidden>
+    <div id="waiting"></div>
+    <div class="card roomy"><h2>Reward ideas</h2><div class="small">Each new level gives you one of these, picked at random. Change them to whatever you’d enjoy.</div>
+      <form class="add" id="rewardForm" style="margin:12px 0 4px"><input id="rewardBox" placeholder="Add a reward idea…" enterkeyhint="done" autocapitalize="sentences" autocomplete="off" dir="auto" maxlength="120"><button>Add</button></form><div id="rewardList"></div></div>
+    <div class="card roomy" id="claimed"><h2>Rewards you’ve had</h2><div></div></div>
+  </div>
+  <div class="small center" id="keepNote" hidden></div>
+</main>
+<script src="store.js"></script>
+<script>
+const KEEP_DAYS = 21, DAY = 864e5, PER_LEVEL = 5, INPUT_MAX = 400;
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const cap = str => str.charAt(0).toLocaleUpperCase() + str.slice(1);
+const tidy = str => str.trim().replace(/\s+/g, " ");
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const recall = key => { try { return localStorage.getItem("questtest." + key) || ""; } catch { return ""; } };
+const remember = (key, value) => { try { localStorage.setItem("questtest." + key, value); } catch {} };
+document.addEventListener("touchstart", () => {}, { passive: true }); // iPhones show a button's pressed look only when the page listens for touches
+
+// ---- Days are written "2026-12-28", in the person's own time ----
+const dayOf = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const today = () => dayOf(new Date());
+const dateOf = day => { const [y, m, d] = day.split("-").map(Number); return new Date(y, m - 1, d); };
+const plusDays = (day, n) => { const d = dateOf(day); d.setDate(d.getDate() + n); return dayOf(d); };
+const say = (day, options) => dateOf(day).toLocaleDateString("en", options);
+const WEEK = [0, 1, 2, 3, 4, 5, 6].map(n => { const day = "2023-01-0" + (n + 1); return { short: say(day, { weekday: "short" }), long: say(day, { weekday: "long" }) }; }); // that week began on a Sunday
+// "Tomorrow", "Monday" (this coming week) or "Mon, Jan 4"
+const dayName = day => day === plusDays(today(), 1) ? "Tomorrow" : day <= plusDays(today(), 6) ? WEEK[dateOf(day).getDay()].long
+  : say(day, { weekday: "short", month: "short", day: "numeric", ...(day < plusDays(today(), 300) ? {} : { year: "numeric" }) });
+
+// ---- What's saved (see store.js) ----
+const lists = Object.fromEntries(LISTS.map(n => [n, db.collection(n)]));
+let tasks = [], sections = [], rewards = [], wins = [], bonus = 0, lastLevel = null;
+const live = t => !t.done && !t.trashedAt;
+const find = id => tasks.find(t => t.id === id);
+const showError = e => toast("Couldn’t save: " + ((e && e.message) || "unknown error"));
+const update = (t, data) => { Object.assign(find(t.id) || {}, data); lists.tasks.doc(t.id).update(data).catch(showError); }; // known here at once, drawn a moment later
+
+// ---- Levels and records: worked out from the finished tasks, nothing else is stored ----
+const levelAt = finished => ({ level: Math.floor((finished + bonus) / PER_LEVEL) + 1, into: (finished + bonus) % PER_LEVEL });
+const finished = () => tasks.filter(t => t.done).length;
+const toNext = s => plural(PER_LEVEL - s.into, "more task") + " to Level " + (s.level + 1);
+function records() {
+  const perDay = {};
+  tasks.filter(t => t.done).forEach(t => { const d = dayOf(new Date(t.doneAt)); perDay[d] = (perDay[d] || 0) + 1; });
+  let row = 0, day = perDay[today()] ? today() : plusDays(today(), -1);
+  while (perDay[day]) { row++; day = plusDays(day, -1); }
+  return { best: Math.max(0, ...Object.values(perDay)), row };
+}
+
+// ---- Pixel art: a sprite is rows of characters, each letter a color ("." is empty). Drawings and colors are in themes.js ----
+const BANG = ["xx", "xx", "xx", "xx", "xx", "..", "xx"]; // pixel "!"
+const QMARK = [".xxx.", "x...x", "....x", "...x.", "..x..", ".....", "..x.."]; // pixel "?"
+const ALARM_AT = 1600; // blast-off clock: "?" until "1", then "!"
+function pix(ctx, rows, x, y, S, outline, colors) {
+  const each = fn => rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== ".") fn(c, x + i * S, y + j * S); }));
+  if (outline) { ctx.fillStyle = outline; each((c, X, Y) => ctx.fillRect(X - 1, Y - 1, S + 2, S + 2)); }
+  each((c, X, Y) => { ctx.fillStyle = (colors && colors[c]) || PAL[c]; ctx.fillRect(X, Y, S, S); });
+}
+// Crew member i: their colors, and their drawing if they don't all share one.
+const crewOf = i => ({ rows: T.helper, ...T.colors, ...T.crew[i % T.crew.length] });
+const stepOf = rows => [...rows.slice(0, 9), ...rows.slice(9).map(r => r.slice(1, 4) + ".." + r.slice(4, 7))]; // mid-step: legs apart
+const arms = who => who.a || "#fff";
+const rankColors = r => ({ ...T.colors, ...r.colors });
+const rankFor = lvl => T.ranks.filter(r => lvl >= r.level).pop();
+const currentRank = () => rankFor(levelAt(finished()).level);
+function pixSvg(rows, S, outline, colors) {
+  const w = rows[0].length * S + 2, h = rows.length * S + 2;
+  let a = "", b = "";
+  rows.forEach((r, j) => [...r].forEach((c, i) => {
+    if (c === ".") return;
+    a += `<rect x="${i * S}" y="${j * S}" width="${S + 2}" height="${S + 2}" fill="${outline}"/>`;
+    b += `<rect x="${i * S + 1}" y="${j * S + 1}" width="${S}" height="${S}" fill="${(colors && colors[c]) || PAL[c]}"/>`;
+  }));
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" shape-rendering="crispEdges">${a}${b}</svg>`;
+}
+const stillMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fitCanvas = cv => { const d = devicePixelRatio || 1, W = innerWidth, H = innerHeight; cv.width = W * d; cv.height = H * d; const c = cv.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); return [c, W, H]; };
+
+// ---- Background crew: six helpers at work, scattered in the margins beside the app, on screens wide
+// enough to have them. What they do and stand on comes from the theme.
+// At a level-up they leave their jobs to chase the vehicle, then come back to work. ----
+const crewBg = (() => {
+  const cv = el("canvas", "", "crew"); cv.setAttribute("aria-hidden", "true"); document.body.prepend(cv);
+  const S = 3, JOBS = [0, 1, 2, 3, 4, 5];
+  // Scatter: each job gets a random side and a random spot, chosen once per visit so they don't jump around on resize.
+  const sides = JOBS.map((_, i) => i < 2 ? i : Math.random() < .5 ? 0 : 1).sort(() => Math.random() - .5);
+  const place = JOBS.map(() => ({ fx: Math.random(), fy: Math.random(), ph: Math.random() * 6 }));
+  let ctx, W, H, spots = [], away = false, backAt = -1e9, moving = false;
+  function resize() {
+    [ctx, W, H] = fitCanvas(cv);
+    const m = document.querySelector("main").getBoundingClientRect(), gL = m.left, gR = W - m.right;
+    spots = [];
+    if (Math.min(gL, gR) >= 140) [0, 1].forEach(side => {
+      const mine = JOBS.filter(i => sides[i] === side), n = mine.length;
+      const x0 = side ? m.right : 0, w = side ? gR : gL;
+      mine.forEach((i, k) => {
+        const pl = place[i], band = (H - 160) / n;
+        spots.push({ job: T.jobs[i], who: crewOf(i), ph: pl.ph, cx: x0 + 55 + pl.fx * Math.max(0, w - 130), cy: 110 + band * k + pl.fy * Math.max(0, band - 90) });
+      });
+    });
+    if (spots.length && !moving) { moving = true; requestAnimationFrame(frame); }
+  }
+  const box = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  const arm = (who, x, y, w, h) => { box(T.outline, x - 1, y - 1, w + 2, h + 2); box(arms(who), x, y, w, h); };
+  // Draw a scene's list (see themes.js), measured from (x, y).
+  const items = (list, x, y, who) => (list || []).forEach(([what, dx, dy, w, h]) =>
+    Array.isArray(what) ? pix(ctx, what, x + dx, y + dy, S, T.outline, T.colors) : what === "arm" ? arm(who, x + dx, y + dy, w, h) : box(what, x + dx, y + dy, w, h));
+  // Where each helper is drawn (top-left of the sprite) for a spot at a given time.
+  function helperAt(sp, now) {
+    const still = stillMotion(), bob = still ? 0 : Math.sin(now / 1500 + sp.ph) * 3;
+    const walk = sp.job.walk && !still ? Math.round(Math.sin(now / 1200 + sp.ph) * 18) : 0;
+    return { x: Math.round(sp.cx - 12) + walk + (sp.job.dx || 0), y: Math.round(sp.cy - 33 + bob) };
+  }
+  function scene(sp, now, f, show) {
+    const { x, y } = helperAt(sp, now), { job, who } = sp, cx = Math.round(sp.cx);
+    items(T.ground, cx, y);
+    const poke = sp.poke && now - sp.poke.at < POKE_MS ? sp.poke : null; // tapped: drops its work for a moment
+    const working = show && !away && !poke;
+    if (job.prop) items(job.prop(f), x, y, who);
+    if (working && job.work) items(job.work(f), x, y, who);
+    if (working && job.bubble !== undefined) { // talking: dots, or a few words
+      ctx.font = "700 11px Inter,sans-serif"; const wide = job.bubble ? Math.ceil(ctx.measureText(job.bubble).width) + 10 : 28;
+      box(T.outline, x + 29, y - 21, wide + 2, 16); box("#fff", x + 30, y - 20, wide, 14); box("#fff", x + 30, y - 7, 4, 4);
+      if (job.bubble) { ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#495057"; ctx.fillText(job.bubble, x + 30 + wide / 2, y - 12.5); }
+      else for (let i = stillMotion() ? 3 : Math.floor(now / 400) % 3 + 1; i--;) box("#495057", x + 36 + i * 6, y - 14, 3, 3);
+    }
+    if (job.drop && (away || poke)) items(job.drop(), cx, y, who);
+    if (poke && show && !away) return reaction(poke, x, y, who, now);
+    if (!working) return;
+    pix(ctx, job.walk && f ? stepOf(who.rows) : who.rows, x, y, S, T.outline, who);
+    if (!job.walk && !job.front) arm(who, x - 3, y + 13, 3, 9);
+    if (job.front) items(job.front(f), x, y, who);
+  }
+  // A tapped helper hops, spins or waves, and says something.
+  const POKE_MS = 1500;
+  function reaction(poke, x, y, who, now) {
+    const u = (now - poke.at) / POKE_MS, beat = Math.floor(u * 6) % 2;
+    const hop = poke.kind === "hop" ? Math.round(Math.abs(Math.sin(u * Math.PI * 2)) * 12) : 0, yy = y - hop;
+    ctx.save();
+    if (poke.kind === "spin") { ctx.translate(x + 12, yy + 16); ctx.rotate(u * Math.PI * 2); ctx.translate(-x - 12, -yy - 16); }
+    pix(ctx, who.rows, x, yy, S, T.outline, who);
+    if (poke.kind === "wave") { arm(who, x - 3, yy + 13, 3, 9); arm(who, x + 24, yy + (beat ? -6 : -2), 3, 10); }
+    else { arm(who, x - 3, yy - 6, 3, 10); arm(who, x + 24, yy - 6, 3, 10); }
+    ctx.restore();
+    bubble(poke.word, x + 12, yy - 14, who);
+  }
+  function bubble(text, cx, by, who) {
+    ctx.save(); ctx.font = "800 13px Inter,sans-serif";
+    const w = ctx.measureText(text).width + 16, bx = Math.max(4, Math.min(W - w - 4, cx - w / 2));
+    box(T.outline, bx - 1, by - 21, w + 2, 22); box("#fff", bx, by - 20, w, 20);
+    ctx.fillStyle = who.h; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(text, bx + 8, by - 10);
+    ctx.restore();
+  }
+  // Redrawn about 12 times a second (their moves only change a few times a second), to save battery.
+  let lastDraw = -1e9;
+  function frame(now) {
+    if (!spots.length) { moving = false; return; } // no room for them: nothing to draw
+    requestAnimationFrame(frame);
+    if (now - lastDraw < 80) return;
+    lastDraw = now;
+    if (document.querySelector(".game")) return; // the game covers them
+    ctx.clearRect(0, 0, W, H);
+    const f = stillMotion() ? 0 : Math.floor(now / 400) % 2;
+    // Back from the blast-off: fade in, one after another.
+    spots.forEach((sp, i) => {
+      const fade = away ? 1 : Math.min(1, Math.max(0, (now - backAt - i * 250) / 700));
+      ctx.globalAlpha = 1; scene(sp, now, f, false);
+      if (!away && fade > 0) { ctx.globalAlpha = fade; scene(sp, now, f, true); }
+    });
+    ctx.globalAlpha = 1;
+  }
+  addEventListener("resize", resize);
+  resize();
+  return {
+    resize, // also after a theme change
+    // Which helper (if any) is at this point on the screen; tapping one makes it react.
+    hit(px, py) {
+      if (away) return null;
+      const now = performance.now();
+      const h = spots.map(sp => ({ o: sp, ...helperAt(sp, now) })).find(a => px >= a.x - 6 && px <= a.x + 30 && py >= a.y - 6 && py <= a.y + 40);
+      return h ? h.o : null;
+    },
+    poke(px, py) {
+      const o = this.hit(px, py);
+      if (!o || stillMotion()) return !!o;
+      o.poke = { at: performance.now(), kind: ["hop", "spin", "wave"][Math.floor(Math.random() * 3)], word: T.says[Math.floor(Math.random() * T.says.length)] };
+      return true;
+    },
+    // Hand the crew over to the blast-off: their places on the screen, and they stop being drawn here. Without room for them, four come in from the sides.
+    borrow() {
+      const now = performance.now(); away = true;
+      return spots.length ? spots.map(sp => ({ ...helperAt(sp, now), who: sp.who }))
+        : [0, 1, 2, 3].map(i => ({ x: i % 2 ? W + 6 : -30, y: Math.round(H * (.22 + Math.floor(i / 2) * .36 + Math.random() * .12)), who: crewOf(i), enter: true }));
+    },
+    giveBack() { away = false; backAt = performance.now(); }
+  };
+})();
+
+// ---- Level-up blast-off: 3-2-1, the theme's vehicle roars up through the screen, and each helper leaps for it
+// straight from wherever it is (beside the list, or from the sides of a phone):
+// some grab on and ride, some bonk off and spin away, some sail right past. ----
+const BLAST_MS = 7000;
+function blastOff(done) {
+  if (stillMotion()) return done();
+  const cv = el("canvas", "", "blast"), cd = el("div", "", "countdown");
+  cv.setAttribute("aria-hidden", "true"); cd.setAttribute("aria-hidden", "true"); // decoration: not read aloud
+  document.body.append(cv, cd);
+  $("ship").classList.add("launched");
+  const [ctx, W, H] = fitCanvas(cv);
+  const ship = currentRank(), colors = rankColors(ship), S0 = Math.max(5, Math.min(7, Math.round(W / 115))), S = S0 + ship.scale, AS = Math.max(3, Math.round(S0 * .6));
+  const rw = ship.rows[0].length * S, rh = ship.rows.length * S, base = H - 24, cx = W / 2, LIFT = 2400, accel = 2 * (H + rh) / 3.4 ** 2; // off the top in 3.4 s
+  const ryAt = t => base - rh - .5 * accel * (Math.max(0, t - LIFT) / 1000) ** 2; // its top at time t
+  const show = (text, go) => { cd.textContent = text; cd.className = "countdown"; void cd.offsetWidth; cd.className = "countdown pop" + (go ? " go" : ""); };
+  ["3", "2", "1"].forEach((n, i) => setTimeout(() => show(n), i * 800));
+  setTimeout(() => show(T.words.go, true), LIFT);
+  // The crew keeps working through "3" and only notices the vehicle at "2", when it starts to rumble.
+  const NOTICE = 800;
+  let crew = [];
+  function callCrew() {
+    const starts = crewBg.borrow();
+    const FATES = starts.map((_, i) => ["grab", "bonk", "miss"][i % 3]).sort(() => Math.random() - .5);
+    // One leap at a time (in random order) so each one is easy to follow.
+    const order = starts.map((_, i) => i).sort(() => Math.random() - .5);
+    return starts.map((p, i) => ({ fate: FATES[i], who: p.who, enter: p.enter, xin: p.x < cx ? 6 : W - 30, x0: p.x, y0: p.y, x: p.x, y: p.y, s: 3, rot: 0, state: "idle",
+      side: p.x + 12 < cx ? -1 : 1, launch: LIFT + 100 + order.indexOf(i) * 380, dur: 800 })); // nobody jumps before liftoff
+  }
+  const seats = { "-1": 0, "1": 0 }; // riders per side, so they hold on at different heights
+  const reach = (side, out) => side < 0 ? -rw / 2 * out - 8 * AS : rw / 2 * out; // where a rider holds on, from the middle
+  const smoke = [], t0 = performance.now();
+  // Takeoff: aim for where the vehicle will be when the leap lands.
+  function leap(a, t) {
+    a.x0 = a.x; a.y0 = a.y; // jump from wherever it is now
+    const ta = t + a.dur, top = ryAt(ta), off = reach(a.side, 1);
+    a.state = "leap"; a.at = t;
+    if (a.fate === "grab") {
+      if (seats[a.side] >= T.seats.length) a.side = -a.side; // that side is full: go round to the other
+      a.seat = T.seats[seats[a.side]++];
+      a.tx = cx + reach(a.side, a.seat[1]); a.ty = top + a.seat[0] * rh;
+    } else if (a.fate === "miss") { a.tx = cx - a.side * (rw / 2 + rnd(90, 160)); a.ty = top + rnd(-.3, .3) * rh; }
+    else { a.tx = cx + off; a.ty = top + rnd(.3, .6) * rh; }
+    a.cxp = (a.x0 + a.tx) / 2; a.cyp = Math.min(a.y0, a.ty) - rnd(60, 140);
+  }
+  function drawHelper(a, now) {
+    const s = a.s, up = a.state !== "idle";
+    if (a.state === "leap") { ctx.fillStyle = T.jet[Math.floor(now / 80) % 2]; ctx.fillRect(a.x + 2 * s, a.y + 11 * s, s, 2 * s); ctx.fillRect(a.x + 5 * s, a.y + 11 * s, s, 2 * s); }
+    ctx.save(); ctx.translate(a.x + 4 * s, a.y + 5.5 * s); ctx.rotate(a.rot); ctx.translate(-4 * s, -5.5 * s);
+    pix(ctx, a.who.rows, 0, 0, s, T.outline, a.who);
+    const armY = up ? -2 * s : 4 * s, armH = up ? 5 * s : 3 * s;
+    ctx.fillStyle = T.outline; ctx.fillRect(-s - 1, armY - 1, s + 2, armH + 2); ctx.fillRect(8 * s - 1, armY - 1, s + 2, armH + 2);
+    ctx.fillStyle = arms(a.who); ctx.fillRect(-s, armY, s, armH); ctx.fillRect(8 * s, armY, s, armH);
+    ctx.restore();
+    // Pixel "?" when the vehicle starts to rumble (at "2"), snapping to a red "!" at "1"; both hold still
+    if (a.state === "idle") {
+      if (now - t0 < ALARM_AT) pix(ctx, QMARK, a.x + 4 * s - 12, a.y - 8 * 5 - 6, 5, "#0b4f8a", { x: "#4dabf7" });
+      else pix(ctx, BANG, a.x + 4 * s - 5, a.y - 8 * 5 - 6, 5, "#8a1c1c", { x: "#e03131" });
+    }
+    // What happened, said out loud for a moment
+    if (a.said && now - a.said < 1100) {
+      ctx.save(); ctx.font = "800 15px Inter,sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.fillStyle = a.who.h;
+      const tx = a.x + 4 * s, ty = a.y - 10 - (now - a.said) / 60;
+      ctx.strokeText(T.words[a.fate], tx, ty); ctx.fillText(T.words[a.fate], tx, ty); ctx.restore();
+    }
+    if (a.state === "spin") for (let k = 0; k < 3; k++) { const q = now / 150 + k * 2.1; ctx.fillStyle = "#ffd43b"; ctx.fillRect(a.x + 4 * s + Math.cos(q) * 6 * s, a.y - s + Math.sin(q) * 2 * s, s, s); }
+  }
+  function frame(now) {
+    const t = now - t0, lt = Math.max(0, t - LIFT) / 1000;
+    ctx.clearRect(0, 0, W, H);
+    const ry = ryAt(t), shake = !lt && t > 1200 ? (Math.random() - .5) * Math.min(6, (t - 1200) / 150) : 0;
+    // Smoke: before liftoff it billows out sideways along the ground; after, a thick trail pours out behind.
+    if (t > 1400 && !lt) for (let i = 0; i < 3; i++) smoke.push({ x: cx + rnd(-rw / 2, rw / 2), y: base - rnd(0, 10), vx: rnd(-4, 4), vy: rnd(-1, -.2), r: rnd(10, 18), born: now, life: 2200 });
+    if (lt) for (let i = 0; i < 7; i++) smoke.push({ x: cx + rnd(-rw / 3, rw / 3), y: ry + rh + rnd(0, 3 * S), vx: rnd(-2.2, 2.2), vy: rnd(.5, 2.5), r: rnd(8, 16), born: now, life: 1800 });
+    for (let i = smoke.length - 1; i >= 0; i--) {
+      const q = smoke[i], age = (now - q.born) / q.life;
+      if (age > 1) { smoke.splice(i, 1); continue; }
+      q.x += q.vx; q.y += q.vy; q.vx *= .985; q.r += .5;
+      ctx.globalAlpha = .6 * (1 - age); ctx.fillStyle = age < .12 && T.fire && !T.fire.up ? "#ffc078" : T.smoke[i % 3];
+      ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // Fire, if this vehicle has any: pixel columns in layers (red, orange, yellow, white-hot core); short sputters before liftoff, then a roaring plume.
+    const flames = () => {
+      const { row, up, len: most = 12 } = T.fire, len = lt ? Math.min(4, most) + Math.min(most, lt * 16) * (up ? 0 : 1) : 2;
+      for (let c = -2; c <= 2; c++) {
+        const h = (len + rnd(0, 2)) * (1 - Math.abs(c) * .22) * S, x = cx + (c - .5) * S + shake, y = ry + (up ? ship.rows.length + row : row) * S;
+        [["#e03131", 1], ["#ff8a3d", .75], ["#ffd43b", .5], ["#fff3bf", .25]].forEach(([col, k], n) => {
+          if (n === 3 && Math.abs(c) > 1) return;
+          const H1 = Math.round(h * k / S) * S; ctx.fillStyle = col; ctx.fillRect(x, up ? y - H1 : y, S, H1);
+        });
+      }
+    };
+    if (t > 2000 && T.fire && !T.fire.up) flames();
+    if (t > 2000 && ship.boost) { // booster flames, a little shorter than the main one
+      const len = lt ? 3 + Math.min(8, lt * 11) : 1;
+      [cx - rw / 2 + S, cx + rw / 2 - S].forEach(bx => [-1, 0].forEach(c => {
+        const h = (len + rnd(0, 1.5)) * S, x = bx + c * S + shake, y = ry + rh;
+        [["#e03131", 1], ["#ff8a3d", .7], ["#ffd43b", .4]].forEach(([col, k]) => { ctx.fillStyle = col; ctx.fillRect(x, y, S, Math.round(h * k / S) * S); });
+      }));
+    }
+    pix(ctx, ship.prop && Math.floor(now / 60) % 2 ? [ship.prop, ...ship.rows.slice(1)] : ship.rows, cx - rw / 2 + shake, ry, S, "#495057", colors);
+    if (t > 2000 && T.fire && T.fire.up) flames(); // a balloon's burner, in front of its ropes
+    if (!crew.length && t >= NOTICE) crew = callCrew();
+    crew.forEach(a => {
+      if (a.state === "gone") return;
+      if (a.state === "idle" && a.enter) a.x = a.x0 + (a.xin - a.x0) * Math.min(1, (t - NOTICE) / 300); // step in from the side
+      if (a.state === "idle" && t > a.launch) leap(a, t);
+      if (a.state === "leap") {
+        const u = Math.min(1, (t - a.at) / a.dur), v = 1 - u;
+        const px = a.x, py = a.y;
+        a.x = v * v * a.x0 + 2 * v * u * a.cxp + u * u * a.tx; a.y = v * v * a.y0 + 2 * v * u * a.cyp + u * u * a.ty;
+        a.s = 3 + (AS - 3) * u; a.rot = a.side * -.2 * u;
+        if (u >= 1) {
+          a.said = now;
+          if (a.fate === "grab") { a.state = "ride"; a.rel = a.ty - ryAt(t); }
+          else if (a.fate === "bonk") { a.state = "spin"; a.vx = a.side * rnd(4, 8); a.vy = -rnd(3, 7); }
+          else { a.state = "sail"; a.vx = (a.x - px) * .9; a.vy = (a.y - py) * .9 - 2; }
+        }
+      }
+      if (a.state === "spin" || a.state === "sail") {
+        a.vy += a.state === "spin" ? .6 : .25; a.x += a.vx; a.y += a.vy; a.rot += a.state === "spin" ? a.side * .3 : -a.side * .45;
+        if (a.y > H + 80 || a.x < -100 || a.x > W + 100) a.state = "gone";
+      }
+      if (a.state === "ride") { a.x = cx + reach(a.side, a.seat[1]) + shake; a.y = ry + a.rel; a.rot = a.side * .15; if (a.y < -12 * AS) a.state = "gone"; }
+      drawHelper(a, now);
+    });
+    if (t < BLAST_MS) requestAnimationFrame(frame);
+    else { cv.remove(); cd.remove(); $("ship").classList.remove("launched"); crewReturnWhenClear(); done(); }
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---- Fun visuals ----
+const rnd = (a, b) => a + Math.random() * (b - a);
+const P = (layer, text, style, cls) => { const s = el("span", text, "p " + cls); s.style.cssText = style; layer.append(s); };
+const confetti = n => l => { for (let i = 0; i < n; i++) P(l, "■", `left:${rnd(0, 100)}%;font-size:${rnd(.9, 2)}rem;color:hsl(${rnd(0, 360)},90%,55%);animation-delay:${rnd(0, 1.2)}s`, "fall"); };
+const burst = (l, x, y, n, delay) => { for (let i = 0; i < n; i++) { const a = i / n * 6.28, r = rnd(90, 170); P(l, "✨", `left:${x}%;top:${y}%;--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r}px;animation-delay:${delay}s`, "boomLate"); } };
+const effects = [
+  confetti(80),
+  l => { burst(l, 50, 40, 36, 0); burst(l, 25, 30, 30, .5); burst(l, 75, 30, 30, .9); },
+  l => { P(l, "🏆", "left:50%;top:20%;font-size:5rem", "spin"); burst(l, 50, 28, 18, .6); },
+  l => { for (let i = 0; i < 24; i++) P(l, "🎈", `left:${rnd(3, 97)}%;font-size:${rnd(1.6, 2.8)}rem;animation-delay:${rnd(0, 1.5)}s`, "rise"); },
+  l => { for (let i = 0; i < 36; i++) P(l, T.rain[i % T.rain.length], `left:${rnd(0, 100)}%;font-size:${rnd(1, 2.2)}rem;animation-delay:${rnd(0, 1.5)}s`, "fall"); }
+];
+let lastFx = -1;
+const PARTY_MS = 4500; // how long the level-up confetti layer stays
+let partyUntil = 0;   // when the current level-up show (blast-off + confetti) ends
+function celebrateLevelUp(level) {
+  partyUntil = Date.now() + (stillMotion() ? 0 : BLAST_MS) + PARTY_MS + 300;
+  blastOff(() => levelParty(level));
+}
+// Run fn once any level-up show is over. Waits a moment first, because the show can start just after the reward is drawn.
+function afterParty(fn) {
+  const tick = () => Date.now() < partyUntil ? setTimeout(tick, partyUntil - Date.now()) : document.querySelector(".promo") ? setTimeout(tick, 400) : fn();
+  setTimeout(tick, 1500);
+}
+// The crew stays away until the confetti is over and any reward card has been answered.
+function crewReturnWhenClear() {
+  const clear = Date.now() >= partyUntil && !pendingWins.size && !document.querySelector(".reward-modal");
+  if (clear) crewBg.giveBack(); else setTimeout(crewReturnWhenClear, 300);
+}
+function levelParty(level) {
+  let i; do { i = Math.floor(Math.random() * effects.length); } while (i === lastFx);
+  lastFx = i;
+  const layer = el("div", "", "fx");
+  layer.append(el("div", "", "flash"), el("div", "Level " + level + "!", "lvl"), el("div", toNext(levelAt(finished())), "sub"));
+  effects[i](layer);
+  if (i !== 0) confetti(25)(layer);
+  document.body.append(layer);
+  const promoted = T.ranks.find(r => r.level === level && r.level > 1);
+  setTimeout(() => { layer.remove(); if (promoted) promotion(promoted); }, PARTY_MS);
+}
+// Promotion: a card with the new rank and the new vehicle, held until "Onward" (the reward card waits for it).
+function promotion(rank) {
+  const c = el("div", "", "reward-card"), acts = el("div", "", "acts"), go = el("button", T.words.onward, "ok"), art = el("div", "", "promo-art"), now = "You’re now " + (/^[AEIOU]/.test(rank.name) ? "an" : "a"), p = popup("reward-modal promo", now + " " + rank.name, c);
+  art.innerHTML = pixSvg(rank.rows, 5, "#495057", rankColors(rank)); go.onclick = p.close; acts.append(go);
+  c.append(el("div", "Promotion", "reward-kicker"), el("div", now, "reward-sub"), el("div", rank.name, "reward-name"), art, el("div", rank.note, "reward-sub promo-note"), acts);
+  go.focus({ preventScroll: true });
+}
+// The level's reward: a helper lifts the prize above its head.
+function rewardCard(level, text, onClaim, onClose) {
+  const c = el("div", "", "reward-card"), acts = el("div", "", "acts"), { m, close } = popup("reward-modal", "Level " + level + " reward: " + text, c, onClose);
+  const cv = el("canvas", "", "reward-art"), d = devicePixelRatio || 1, W = 132, H = 124, S = 6;
+  cv.width = W * d; cv.height = H * d;
+  const ctx = cv.getContext("2d"); ctx.setTransform(d, 0, 0, d, 0, 0);
+  const who = crewOf(level), still = stillMotion();
+  const claim = el("button", T.words.claim, "ok"); claim.onclick = () => { close(); onClaim(); };
+  const later = el("button", "Keep it for later", "link"); later.onclick = close;
+  acts.append(claim, later);
+  c.append(el("div", T.words.win + " · Level " + level, "reward-kicker"), cv, el("div", "Reward unlocked", "reward-sub"), el("div", text, "reward-name"), acts);
+  claim.focus({ preventScroll: true });
+  const box = (col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
+  function frame(now) {
+    if (!m.isConnected) return;
+    ctx.clearRect(0, 0, W, H);
+    const bob = still ? 0 : Math.round(Math.sin(now / 300) * 2), ax = (W - 8 * S) / 2, ay = H - 11 * S - 2;
+    // two pixel clouds drifting behind
+    const drift = still ? 0 : (now / 80) % (W + 40);
+    [[drift - 20, 22], [(drift + 70) % (W + 40) - 20, 70]].forEach(([x, y]) => { box("#fff", x, y, 24, 6); box("#fff", x + 6, y - 6, 12, 6); });
+    // arms up holding the prize
+    [[-1, -3], [8, -3]].forEach(([i, j]) => { box(T.outline, ax + i * S - 1, ay + j * S - 1 + bob, S + 2, 8 * S + 2); box(arms(who), ax + i * S, ay + j * S + bob, S, 8 * S); });
+    pix(ctx, who.rows, ax, ay + bob, S, T.outline, who);
+    const PS = 8; pix(ctx, T.prize, (W - 8 * PS) / 2, ay - 2 * S - T.prize.length * PS + bob, PS, "#8a5a00", T.prizeColors);
+    // twinkles around it
+    for (let k = 0; k < 4; k++) {
+      const on = still || Math.floor(now / 250 + k) % 3 === 0;
+      if (on) box(k % 2 ? "#1c7ed6" : "#fab005", [8, 116, 18, 108][k], [14, 20, 40, 44][k] + bob, 4, 4);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---- Order: a lower number sits higher. A task belongs to a tab, and there to a section (or to none) ----
+const catOf = t => sections.some(s => s.id === t.cat) ? t.cat : ""; // a deleted section's tasks just have none
+const inList = (later, cat) => tasks.filter(t => live(t) && !!t.later === later && !(later && t.date) && catOf(t) === cat).sort((a, b) => a.order - b.order);
+const onTop = later => Math.min(Date.now(), ...tasks.filter(t => live(t) && !!t.later === later).map(t => t.order)) - 1000;
+// Put t at place i among `others` (that list without t).
+function placeAt(t, others, i, more = {}) {
+  const above = others[i - 1], below = others[i];
+  const order = above && below ? (above.order + below.order) / 2 : above ? above.order + 1000 : below ? below.order - 1000 : t.order;
+  update(t, { order, ...more });
+  if ((above && order <= above.order) || (below && order >= below.order)) [...others.slice(0, i), t, ...others.slice(i)].forEach((x, k) => update(x, { order: others[0].order + k * 1000 })); // no room left: space them out once
+}
+function moveBy(t, dir) {
+  const list = inList(!!t.later, catOf(t)), i = list.findIndex(x => x.id === t.id), to = i + dir;
+  if (i >= 0 && to >= 0 && to < list.length) placeAt(t, list.filter(x => x !== t), to);
+}
+
+// ---- What can happen to a task ----
+function addTask(title) {
+  const t = { title: cap(title), done: false, createdAt: Date.now(), order: onTop(tab === "later") }; // new tasks go on top
+  if (tab === "later") t.later = true;
+  if (addTo()) t.cat = addTo();
+  lists.tasks.add(t).catch(showError);
+}
+// The next time a repeating task comes back: after today, or after the day it was planned for if it's ticked early.
+function nextDay(t) {
+  let day = plusDays(t.later && t.date > today() ? t.date : today(), 1);
+  if (t.repeat === "week") while (dateOf(day).getDay() !== t.weekday) day = plusDays(day, 1);
+  return day;
+}
+let lastTick = 0, fresh = ""; // fresh: the task just ticked, for a little bounce
+function finish(t) {
+  if (Date.now() - lastTick < 400) return; // a double tap shouldn't tick the task that moved up under the finger
+  lastTick = Date.now(); fresh = t.id;
+  const before = levelAt(finished()), now = levelAt(finished() + 1), next = t.repeat && db.newId();
+  if (next) {
+    const { id, doneAt, ...copy } = t;
+    if (copy.steps) copy.steps = copy.steps.map(s => ({ ...s, done: false }));
+    lists.tasks.doc(next).set({ ...copy, createdAt: Date.now(), later: true, date: nextDay(t) }).catch(showError);
+  }
+  update(t, { done: true, doneAt: Date.now(), ...(next ? { next, repeat: null } : {}) });
+  $("ship").classList.remove("cheer"); void $("ship").offsetWidth; $("ship").classList.add("cheer");
+  if (now.level > before.level) { document.querySelector(".toast")?.remove(); drawReward(now.level); } // the show fills the screen, so no Undo then ("Done today" has Restore)
+  else toast("Done! " + toNext(now), ["Undo", () => restoreDone(t.id)]);
+}
+// Not done after all. A repeating task takes back its place from the copy that waits for next time.
+function restoreDone(id) {
+  const t = find(id), next = t && t.next && find(t.next);
+  if (!t) return;
+  const back = { done: false, doneAt: null, next: null };
+  if (next && live(next) && next.later && next.date) { Object.assign(back, { repeat: next.repeat, weekday: next.weekday ?? null }); lists.tasks.doc(next.id).delete().catch(showError); }
+  update(t, back);
+}
+function bin(t) { update(t, { trashedAt: Date.now() }); toast("Task deleted", ["Undo", () => update(t, { trashedAt: null })]); }
+// Tasks whose day has come move to the top of Today: when the app opens, when someone comes back to it, and at midnight.
+function moveDue() {
+  const due = tasks.filter(t => live(t) && t.later && t.date && t.date <= today()).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.order - b.order), top = onTop(false);
+  due.forEach((t, i) => update(t, { later: false, date: null, order: top - (due.length - i) * 1000 }));
+}
+let shownDay = today(), midnight;
+function newDay() {
+  if (shownDay !== today()) { shownDay = today(); moveDue(); render(); }
+  clearTimeout(midnight); midnight = setTimeout(newDay, dateOf(plusDays(today(), 1)) - Date.now() + 1000);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) newDay(); });
+
+let toastTimer;
+function toast(text, action) {
+  document.querySelector(".toast")?.remove(); clearTimeout(toastTimer);
+  const t = el("div", "", "toast"); t.setAttribute("role", "status"); t.append(el("span", text));
+  if (action) { const b = el("button", action[0], "link"); b.onclick = () => { t.remove(); action[1](); }; t.append(b); }
+  document.body.append(t);
+  toastTimer = setTimeout(() => t.remove(), 5000);
+}
+
+// ---- Pop-ups. Escape, and the phone's Back button, close them ----
+let refresh = null; // keeps an open sheet up to date with what's saved
+function popup(cls, label, card, onClose) {
+  const m = el("div", "", "modal pop " + cls), from = document.activeElement, must = cls === "must", back = !must && window.CloseWatcher && new CloseWatcher(); // must: only its own buttons close it
+  m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", label);
+  const shut = () => { document.querySelector("main").inert = !!document.querySelector(".pop"); }; // the page behind can't be reached meanwhile
+  const close = () => {
+    if (!m.isConnected) return;
+    if (m.contains(document.activeElement)) document.activeElement.blur(); // saves what was being typed
+    m.remove(); if (back) back.destroy(); document.removeEventListener("keydown", onKey); shut();
+    if (from && from.isConnected && from.tagName === "BUTTON") from.focus({ preventScroll: true });
+    if (onClose) onClose();
+  };
+  const onKey = e => { if (e.key === "Escape" && !must && m === [...document.querySelectorAll(".pop")].pop()) close(); };
+  document.addEventListener("keydown", onKey); if (back) back.onclose = close;
+  document.querySelector(".toast")?.remove(); // it would cover the buttons
+  card.tabIndex = -1; m.append(card); document.body.append(m); shut(); card.focus({ preventScroll: true });
+  return { m, close };
+}
+// A question with buttons: [label, look, what it does].
+function ask(text, buttons, cls = "") {
+  const card = el("div", "", "modal-card"), acts = el("div", "", "acts"), p = popup(cls, text, card);
+  buttons.forEach(([label, look, fn]) => { const b = el("button", label, look); b.onclick = () => { p.close(); if (fn) fn(); }; acts.append(b); });
+  card.append(el("p", text), acts);
+  return { ...p, card };
+}
+// A sheet from the bottom: a title (or a node in its place), an ×, and whatever goes in it.
+function sheet(title, update) {
+  const card = el("div", "", "modal-card"), head = el("div", "", "shead"), x = el("button", "×", "icon");
+  const p = popup("sheet", typeof title === "string" ? title : "Task", card, () => { if (refresh === update) refresh = null; });
+  head.append(typeof title === "string" ? el("h2", title) : title, x); card.append(head);
+  x.setAttribute("aria-label", "Close"); x.onclick = p.close;
+  p.m.addEventListener("click", e => { if (e.target === p.m) p.close(); }); // a tap beside it
+  refresh = update || null;
+  return { ...p, card };
+}
+// A text box that saves by itself when it's left. Enter leaves it (in a note it starts a new line).
+function field(value, label, save, max = INPUT_MAX, lines = false) {
+  const f = el("textarea"), fit = () => { f.style.height = "auto"; if (f.scrollHeight) f.style.height = f.scrollHeight + 2 + "px"; };
+  f.rows = lines ? 2 : 1; f.dir = "auto"; f.maxLength = max; f.setAttribute("autocapitalize", "sentences"); f.setAttribute("aria-label", label);
+  f.set = v => { f.defaultValue = f.value = v || ""; fit(); }; f.set(value); // defaultValue: saved text doesn't count as typing (see the updates script)
+  f.oninput = fit; requestAnimationFrame(fit);
+  f.onchange = () => { f.set(lines ? f.value.trim() : tidy(f.value)); save(f.value); };
+  if (!lines) { f.enterKeyHint = "done"; f.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); f.blur(); } }; }
+  return f;
+}
+// A button pressed while a box is being typed in: the box is saved first, but only at the click. Saving at the press
+// could change the page under the finger, and the tap would miss.
+document.addEventListener("mousedown", e => { const a = document.activeElement; if (a && a.matches("input, textarea") && e.target.closest("button")) e.preventDefault(); });
+document.addEventListener("click", e => { const a = document.activeElement; if (a && a.onchange && e.target.closest("button")) a.blur(); }, true);
+// What was typed is also saved when the app goes to the background.
+document.addEventListener("visibilitychange", () => { const a = document.activeElement; if (document.hidden && a && a.closest(".pop, #rewardList")) a.blur(); });
+// A few choices, one of them on: [[value, label]]
+function chips(options, pick, label) {
+  const box = el("div", "", "chips"); box.setAttribute("role", "group"); box.setAttribute("aria-label", label);
+  options.forEach(([value, text]) => { const b = el("button", text, "chip"); b.type = "button"; b.value = value; b.onclick = () => pick(value); box.append(b); });
+  box.set = value => [...box.querySelectorAll("button")].forEach(b => { const on = b.value === String(value); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  return box;
+}
+function circle(on, label, tap) {
+  const b = el("button", "", "tick" + (on ? " on" : "")); b.type = "button";
+  b.append(el("span", "✓", "o")); b.title = on ? "Restore" : "Done"; b.setAttribute("aria-label", b.title + ": " + label);
+  b.onclick = e => { e.stopPropagation(); tap(b); };
+  return b;
+}
+
+// ---- A task, opened ----
+function openTask(id) {
+  let t = find(id), shown = "";
+  if (!t || !live(t)) return;
+  const set = data => { if (Object.entries(data).some(([k, v]) => (t[k] ?? null) !== v)) update(t, data); };
+  const title = el("div", "", "grow shead"), name = field(t.title, "Task", v => { if (v) set({ title: cap(v) }); else name.set(t.title); });
+  title.style.margin = "0";
+  const s = sheet(title, sync), part = (label, ...nodes) => { const d = el("div"); d.append(el("div", label, "lab"), ...nodes); s.card.append(d); return d; };
+  title.append(circle(false, t.title, () => { s.close(); finish(find(id)); }), name);
+
+  // When
+  const when = chips([["today", "Today"], ["tomorrow", "Tomorrow"], ["later", "Later"]], v => {
+    if (v === "tomorrow") toDay(plusDays(today(), 1)); else if (v !== whenOf(t)) set({ later: v === "later", date: null, order: onTop(v === "later") });
+  }, "When");
+  const pick = el("label", "", "chip"), pickText = el("span"), cal = el("input"); cal.type = "date"; cal.setAttribute("aria-label", "Pick a date");
+  const toDay = day => { if (day <= today()) set({ later: false, date: null, order: onTop(false) }); else if (day !== t.date) set({ later: true, date: day, order: onTop(true) }); };
+  cal.onclick = () => { try { cal.showPicker(); } catch {} };
+  cal.onchange = () => { if (cal.value > "2000") toDay(cal.value); }; // a year being typed passes through 0002, 0020…
+  pick.append(pickText, cal); when.append(pick);
+  const whenHint = el("div", "", "small hint"); part("When", when, whenHint);
+
+  // Repeat
+  const repeat = chips([["", "Never"], ["day", "Every day"], ["week", "Every week"]], v => set({ repeat: v || null, ...(v === "week" ? { weekday: t.weekday ?? dateOf(t.date || today()).getDay() } : {}) }), "Repeat");
+  const week = chips(WEEK.map((d, i) => [i, d.short]), v => set({ weekday: v }), "Which day"); week.className = "week";
+  const repeatHint = el("div", "", "small hint"); part("Repeat", repeat, week, repeatHint);
+
+  // Steps
+  let steps = []; const stepBox = el("div"), more = el("input", "", "newstep"); more.placeholder = "+ Add a step"; more.maxLength = INPUT_MAX; more.dir = "auto"; more.enterKeyHint = "next"; more.setAttribute("autocapitalize", "sentences"); more.setAttribute("aria-label", "Add a step");
+  const saveSteps = () => { shown = JSON.stringify(steps); update(t, { steps: steps.length ? steps : null }); };
+  const drawSteps = () => stepBox.replaceChildren(...steps.map((p, i) => {
+    const row = el("div", "", "step"), x = el("button", "×", "icon"), was = steps;
+    const drop = () => { steps = steps.filter(q => q !== p); saveSteps(); drawSteps(); toast("Step removed", ["Undo", () => { const now = find(id); if (now) update(now, { steps: was }); }]); };
+    x.setAttribute("aria-label", "Remove step: " + p.text); x.onclick = drop;
+    row.append(circle(p.done, p.text, () => { p.done = !p.done; saveSteps(); drawSteps(); stepBox.children[i]?.querySelector(".tick").focus({ preventScroll: true }); }), field(p.text, "Step", v => { if (!v) return drop(); p.text = cap(v); saveSteps(); }), x);
+    return row;
+  }));
+  const addStep = () => { const text = tidy(more.value); more.value = ""; if (text) { steps = [...steps, { text: cap(text), done: false }]; saveSteps(); drawSteps(); } };
+  more.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); addStep(); more.scrollIntoView({ block: "nearest" }); } }; more.onchange = addStep;
+  part("Steps", stepBox, more);
+
+  // Waiting for someone, a note, and tappable versions of any links written here
+  const waiting = field(t.waiting, "Waiting for", v => set({ waiting: v || null }), 60); waiting.placeholder = "Type a name, if it depends on them"; part("Waiting for someone?", waiting);
+  const note = field(t.note, "Note", v => set({ note: v || null }), 4000, true), links = el("div", "", "links"); note.placeholder = "Anything to remember"; part("Note", note, links);
+
+  // Section, place in the list, delete
+  const where = sections.length ? chips([["", "No section"], ...sections.map(c => [c.id, c.name])], v => { if (v !== catOf(t)) set({ cat: v || null, order: onTop(!!t.later) }); }, "Section") : null;
+  if (where) part("Section", where);
+  const up = el("button", "↑ Move up", "chip"), down = el("button", "↓ Move down", "chip"), moves = el("div", "", "chips"); up.onclick = () => moveBy(t, -1); down.onclick = () => moveBy(t, 1); moves.append(up, down);
+  const place = part("Place in the list (or hold the task and drag it)", moves);
+  const del = el("button", "Delete this task", "link danger"); del.onclick = () => { s.close(); bin(find(id)); }; s.card.append(del);
+
+  function sync() {
+    t = find(id); if (!t || !live(t)) return s.close();
+    const w = whenOf(t); when.set(w); pick.classList.toggle("on", w === "date"); pickText.textContent = w === "date" ? say(t.date, { weekday: "short", month: "short", day: "numeric" }) : "Pick a date";
+    cal.min = plusDays(today(), 1); if (document.activeElement !== cal) cal.value = t.date || "";
+    whenHint.hidden = w !== "date" && w !== "tomorrow"; whenHint.textContent = "It waits in Later and moves to Today " + (w === "tomorrow" ? "tomorrow." : "on that day.");
+    repeat.set(t.repeat || ""); week.hidden = t.repeat !== "week"; week.set(t.weekday); repeatHint.hidden = !t.repeat;
+    repeatHint.textContent = "Tick it, and it comes back " + (t.repeat === "week" ? "on " + WEEK[t.weekday].long + "." : "the next day.");
+    if (shown !== JSON.stringify(t.steps || [])) { steps = (t.steps || []).map(p => ({ ...p })); shown = JSON.stringify(steps); drawSteps(); }
+    [[name, t.title], [waiting, t.waiting], [note, t.note]].forEach(([f, v]) => { if (document.activeElement !== f && f.value !== (v || "")) f.set(v); });
+    links.replaceChildren(...linksIn([t.title, ...(t.steps || []).map(p => p.text), t.note].join("\n")));
+    if (where) where.set(catOf(t));
+    const list = inList(!!t.later, catOf(t)), i = list.findIndex(x => x.id === id); place.hidden = list.length < 2 || i < 0; up.disabled = i <= 0; down.disabled = i === list.length - 1;
+  }
+  sync();
+}
+const whenOf = t => !t.later ? "today" : !t.date ? "later" : t.date === plusDays(today(), 1) ? "tomorrow" : "date";
+
+// ---- The menu ----
+function openMenu() {
+  const s = sheet("Menu"), best = +recall("best." + T.game.play), box = el("div");
+  [["🎨", "Change the look", Object.values(THEMES).map(t => t.name).join(", "), () => themePicker()],
+    ["🎮", "Play " + T.game.title, best ? "Your best score: " + best : "A quick game for a break", () => offerGame(false)],
+    ["🗂️", "My sections", "Split your list, like Home and Work, if you want to", openSections],
+    ["🖨️", "Print my tasks", "", () => ask("What should be printed?", [["Today", "", () => print(["today"])], ["Later", "", () => print(["later"])], ["Both", "", () => print(["today", "later"])], ["Cancel", "link"]])],
+    ["💌", "Send this app to a friend", "They get their own empty list", sendApp],
+    ["💾", "Save a copy of my tasks", "To keep safe, or to move to a new phone", saveCopy],
+    ["📂", "Open a saved copy", "", openCopy],
+    ["🗑️", "Deleted tasks", "Kept for " + KEEP_DAYS + " days", openDeleted]
+  ].forEach(([sign, text, small, go]) => {
+    const b = el("button", "", "entry"), words = el("span", text); if (small) words.append(el("span", small, "small"));
+    const e = el("span", sign); e.setAttribute("aria-hidden", "true"); b.append(e, words); b.onclick = () => { s.close(); go(); }; box.append(b);
+  });
+  s.card.append(box, el("div", "Your tasks are saved on this device only.", "small hint"));
+}
+function openSections() {
+  const s = sheet("My sections", draw), box = el("div"), form = el("form", "", "add"), inp = el("input"), rows = new Map();
+  s.card.append(el("div", "Split your list into parts, like Home and Work. To move a task to one, tap the task or drag it there.", "small"), box, form);
+  form.style.margin = "10px 0 0"; form.append(inp, el("button", "Add")); inp.placeholder = "Add a section…"; inp.maxLength = 24; inp.dir = "auto"; inp.enterKeyHint = "done"; inp.setAttribute("autocapitalize", "sentences"); inp.setAttribute("aria-label", "New section");
+  form.onsubmit = e => { e.preventDefault(); const text = cap(tidy(inp.value)); inp.value = ""; inp.focus(); if (text) lists.sections.add({ text, createdAt: Date.now() }).catch(showError); };
+  function draw() {
+    if (box.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA") return; // a name being changed
+    box.replaceChildren(...sections.map(c => {
+      const row = el("div", "", "line"), del = el("button", "×", "icon"); del.setAttribute("aria-label", "Delete section: " + c.name);
+      row.append(field(c.name, "Section name", v => { if (v) lists.sections.doc(c.id).update({ text: cap(v) }).catch(showError); else draw(); }, 24), del);
+      del.onclick = () => { lists.sections.doc(c.id).delete().catch(showError); toast("Section deleted, its tasks are still on your list", ["Undo", () => lists.sections.doc(c.id).set({ text: c.name, createdAt: c.createdAt }).catch(showError)]); };
+      return row;
+    }));
+  }
+  draw();
+}
+function openDeleted() {
+  const s = sheet("Deleted tasks", draw), box = el("div"); s.card.append(box);
+  function draw() {
+    const gone = tasks.filter(t => t.trashedAt).sort((a, b) => b.trashedAt - a.trashedAt);
+    box.replaceChildren(...gone.map(t => {
+      const row = el("div", "", "line"), text = el("div", cap(t.title), "grow"), b = el("button", "Restore", "ghost"); text.dir = "auto";
+      text.append(el("div", "Kept for " + plural(Math.max(1, Math.ceil(KEEP_DAYS - (Date.now() - t.trashedAt) / DAY)), "more day"), "small"));
+      b.onclick = () => { update(t, { trashedAt: null }); toast("Back on your list"); };
+      row.append(text, b); return row;
+    }));
+    if (!gone.length) box.append(el("div", "Nothing here. Tasks you delete stay here for " + KEEP_DAYS + " days, so you can bring them back.", "small"));
+  }
+  draw();
+}
+async function sendApp() {
+  const url = new URL("./", location.href).href, text = "Task Quest: a to-do list where finished tasks earn levels and rewards. Free, no sign-up.";
+  if (navigator.share) try { return await navigator.share({ title: "Task Quest", text, url }); } catch (e) { if (e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); toast("Link copied. Paste it in a message to your friend."); } catch { ask("Send your friend this link:\n" + url, [["OK", "ok"]]); }
+}
+
+// ---- Rewards: a list of ideas, one at random for each new level, taken now or later ----
+const STARTERS = ["Take a 10-minute walk outside", "Have a proper coffee or tea break", "Take a long, warm bath or shower", "Play your favorite songs, loud", "Enjoy a favorite snack", "Pick what’s for dinner", "Spend 30 minutes on a hobby", "Read a chapter of a good book", "Pick tonight’s movie or show", "Call or text someone you like", "Let someone else do the dishes", "Buy yourself something small", "Watch a funny video", "Go to bed early, guilt-free", "Give yourself a high five"];
+const addReward = text => lists.rewards.add({ text: cap(text), createdAt: Date.now() }).catch(showError);
+const addStarters = () => STARTERS.forEach(addReward);
+const claimWin = id => lists.wins.doc(id).update({ claimedAt: Date.now() }).catch(showError);
+const pendingWins = new Set(); // rewards whose level-up card hasn't been answered yet
+async function drawReward(level) {
+  if (!rewards.length) return;
+  const id = "level-" + level, ref = lists.wins.doc(id);
+  try {
+    if ((await ref.get()).exists) return;
+    const text = rewards[Math.floor(Math.random() * rewards.length)].text;
+    pendingWins.add(id); // hidden from the Rewards tab until the card is answered
+    await ref.set({ level, text, wonAt: Date.now(), claimedAt: null });
+    afterParty(() => rewardCard(level, text, () => claimWin(id), () => { pendingWins.delete(id); render(); }));
+  } catch (e) { showError(e); }
+}
+function renderRewards() {
+  const open = wins.filter(w => !w.claimedAt && !pendingWins.has(w.id)).sort((a, b) => a.wonAt - b.wonAt);
+  $("waiting").replaceChildren(...open.map(w => {
+    const card = el("div", "", "card reward"), crate = el("div"), text = el("div", "", "grow"), b = el("button", "Claim", "ok");
+    crate.innerHTML = pixSvg(T.prize, 3, "#8a5a00", T.prizeColors); text.append(el("div", "Reward for Level " + w.level, "small"), el("div", w.text, "title")); b.onclick = () => claimWin(w.id);
+    card.append(crate, text, b); return card;
+  }));
+  $("rewardsCount").hidden = !open.length; $("rewardsCount").textContent = open.length;
+  const had = wins.filter(w => w.claimedAt).sort((a, b) => b.claimedAt - a.claimedAt); $("claimed").hidden = !had.length;
+  $("claimed").lastElementChild.replaceChildren(...had.map(w => { const row = el("div", "", "line"), text = el("div", w.text, "grow"); text.append(el("div", "Level " + w.level + " · " + say(dayOf(new Date(w.claimedAt)), { month: "short", day: "numeric" }), "small")); row.append(text); return row; }));
+  const list = $("rewardList"), typingIn = document.activeElement;
+  if (typingIn && typingIn.tagName === "TEXTAREA" && list.contains(typingIn)) return;
+  list.replaceChildren(...rewards.map(r => {
+    const row = el("div", "", "line"), del = el("button", "×", "icon"), { id, ...data } = r; del.setAttribute("aria-label", "Delete idea: " + r.text);
+    row.append(field(r.text, "Reward idea", v => { if (v) lists.rewards.doc(id).update({ text: cap(v) }).catch(showError); }, 120), del);
+    del.onclick = () => { lists.rewards.doc(id).delete().catch(showError); toast("Reward idea deleted", ["Undo", () => lists.rewards.doc(id).set(data).catch(showError)]); };
+    return row;
+  }));
+  if (!rewards.length) { const b = el("button", "Add some ideas for me", "ghost"); b.onclick = addStarters; list.append(b); }
+}
+
+// ---- Drag a task to another place: with the mouse, or hold it and then move your finger. (Also: Alt + arrow keys, or Move up / Move down in the task) ----
+let drag = null, dropped = 0;
+document.addEventListener("touchmove", e => { if (drag) e.preventDefault(); }, { passive: false }); // the page doesn't scroll along
+function dragStart(e, row, t) {
+  if (e.button || e.target.closest(".tick, a")) return;
+  const mouse = e.pointerType === "mouse", line = el("div", "", "dropline"), timer = mouse ? 0 : setTimeout(begin, 350);
+  function begin() { drag = row; row.classList.add("dragging"); if (navigator.vibrate) navigator.vibrate(10); }
+  const move = ev => {
+    if (!drag) { if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 8) return; if (!mouse) return stop(); begin(); }
+    const y = ev.clientY; if (y < 70) scrollBy(0, -14); else if (y > innerHeight - 70) scrollBy(0, 14);
+    const list = [...document.querySelectorAll(".card[data-cat]")].find(c => { const r = c.getBoundingClientRect(); return y >= r.top - 20 && y <= r.bottom + 12; });
+    if (list) list.insertBefore(line, [...list.querySelectorAll(".item")].find(c => { const r = c.getBoundingClientRect(); return c !== row && y < r.top + r.height / 2; }) || null);
+  };
+  const stop = () => {
+    clearTimeout(timer); ["pointermove", "pointerup", "pointercancel"].forEach((n, i) => removeEventListener(n, i ? end : move));
+    line.remove(); row.classList.remove("dragging");
+  };
+  const end = ev => {
+    const list = line.parentElement, was = drag;
+    if (was && list && ev.type === "pointerup") {
+      const others = inList(!!t.later, list.dataset.cat).filter(x => x.id !== t.id), items = [...list.children].filter(c => c !== row);
+      placeAt(t, others, items.slice(0, items.indexOf(line)).filter(c => c.dataset.id).length, { cat: list.dataset.cat || null });
+    }
+    stop(); drag = null; if (was) { dropped = Date.now(); render(); }
+  };
+  ["pointermove", "pointerup", "pointercancel"].forEach((n, i) => addEventListener(n, i ? end : move));
+}
+
+// ---- Drawing the lists ----
+let tab = "today";
+const addTo = () => sections.some(s => s.id === recall("addTo")) ? recall("addTo") : ""; // new tasks go to the section picked last
+function setTab(name) {
+  tab = name;
+  [["today", "tabToday"], ["later", "tabLater"], ["rewards", "tabRewards"]].forEach(([n, id]) => { $(id).classList.toggle("on", n === name); $(id).setAttribute("aria-pressed", n === name); });
+  $("listView").hidden = name === "rewards"; $("rewardsView").hidden = name !== "rewards";
+  $("addBox").placeholder = name === "later" ? "Add a task for later…" : "Add a task…"; $("addBox").setAttribute("aria-label", $("addBox").placeholder);
+  scrollTo(0, 0); render(); focusAdd();
+}
+// The cursor waits in the "Add a task" box, but only with a mouse and keyboard, so phones don't open theirs.
+const focusAdd = () => { if (tab !== "rewards" && matchMedia("(pointer: fine)").matches && !document.querySelector(".modal")) $("addBox").focus({ preventScroll: true }); };
+// The small line under a task: only what's worth knowing at a glance.
+function details(t, withSection) {
+  const bits = [], steps = t.steps || [], section = withSection && sections.find(s => s.id === catOf(t));
+  if (t.later && t.date) bits.push(dayName(t.date));
+  if (t.repeat) bits.push(t.repeat === "day" ? "Every day" : "Every " + WEEK[t.weekday].long);
+  if (steps.length) bits.push(steps.filter(s => s.done).length + " of " + plural(steps.length, "step") + " done");
+  if (t.waiting) bits.push(el("span", "Waiting for " + t.waiting, "who"));
+  if (t.note) bits.push("Note");
+  if (section) bits.push(section.name);
+  const line = el("div", "", "small"); bits.forEach((b, i) => line.append(...(i ? [" · "] : []), b));
+  if (fromRight(t.title)) line.style.textAlign = "right"; // under a Hebrew title
+  return bits.length ? line : "";
+}
+function row(t, moves, withSection) {
+  const r = el("div", "", "item open" + (moves ? " moves" : "")), what = el("div", "", "what"), title = el("div", "", "title"), text = cap(t.title);
+  r.dataset.id = t.id; title.dir = "auto"; title.append(linkify(text)); what.append(title, details(t, withSection));
+  what.tabIndex = 0; what.setAttribute("role", "button"); r.append(circle(false, text, () => finish(t)), what);
+  r.onclick = () => { if (Date.now() - dropped > 300) openTask(t.id); };
+  what.onkeydown = e => {
+    if (e.target !== what) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openTask(t.id); }
+    if (moves && e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); moveBy(t, e.key === "ArrowUp" ? -1 : 1); }
+  };
+  if (moves) { r.onpointerdown = e => dragStart(e, r, t); r.oncontextmenu = e => { if (drag) e.preventDefault(); }; }
+  return r;
+}
+function doneRow(t, withDay) {
+  const r = el("div", "", "item done" + (t.id === fresh ? " new" : "")), what = el("div", "", "what"), title = el("div", "", "title"), text = cap(t.title);
+  title.dir = "auto"; title.append(linkify(text)); what.append(title); if (withDay) what.append(el("div", say(dayOf(new Date(t.doneAt)), { weekday: "short", month: "short", day: "numeric" }), "small"));
+  r.append(circle(true, text, () => { restoreDone(t.id); toast("Back on your list"); }), what);
+  return r;
+}
+function renderList() {
+  const later = tab === "later", out = [], open = tasks.filter(t => live(t) && !!t.later === later);
+  const card = (heading, items, cat, empty) => {
+    const c = el("div", "", "card"); if (cat !== undefined) c.dataset.cat = cat;
+    c.append(...items); if (!items.length) c.append(el("div", empty, "empty"));
+    if (heading) { const h = el("h2", heading, "group"); h.dir = "auto"; out.push(h); } out.push(c);
+  };
+  if (later) { const dated = open.filter(t => t.date).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.order - b.order); if (dated.length) card("Coming up", dated.map(t => row(t, false, true))); }
+  const none = inList(later, ""), nothing = !open.length;
+  if (none.length || nothing && (later || !sections.length)) card(later && out.length ? "Any time" : "", none.map(t => row(t, true)), "", later ? "Nothing here. This is for tasks that can wait. Tap a task to move it here or to pick a day for it." : tasks.length ? "Nothing left for today. Well done!" : "Nothing here yet. Add your first task above.");
+  sections.forEach(s => { const mine = inList(later, s.id); if (mine.length || !later) card(s.name, mine.map(t => row(t, true)), s.id, "Nothing here."); });
+  $("lists").replaceChildren(...out);
+
+  const done = tasks.filter(t => t.done && !t.trashedAt && Date.now() - t.doneAt < KEEP_DAYS * DAY).sort((a, b) => b.doneAt - a.doneAt), isToday = t => dayOf(new Date(t.doneAt)) === today();
+  [["doneToday", "Done today", done.filter(isToday)], ["doneBefore", "Done before", done.filter(t => !isToday(t))]].forEach(([id, label, items]) => {
+    const box = $(id); box.hidden = later || !items.length; box.firstElementChild.textContent = label + " (" + items.length + ")"; box.lastElementChild.replaceChildren(...items.map(t => doneRow(t, id === "doneBefore")));
+  });
+  fresh = "";
+  const r = records(); $("record").textContent = later || !r.best ? "" : "Best day: " + plural(r.best, "task") + (r.row > 1 ? " · " + r.row + " days in a row" : "");
+  $("addTo").hidden = !sections.length;
+  if (sections.length) { const c = chips([["", "No section"], ...sections.map(s => [s.id, s.name])], v => { remember("addTo", v); render(); }, "Add to"); c.set(addTo()); $("addTo").replaceChildren(...c.children); }
+}
+function render() {
+  if (drag) return;
+  const at = document.activeElement, atRow = at && at.closest(".item[data-id]"); // the keyboard stays where it was
+  const s = levelAt(finished()), rank = rankFor(s.level), ship = $("ship"), look = T.name + rank.level;
+  $("levelName").textContent = "Level " + s.level + " · " + rank.name; $("levelLeft").textContent = toNext(s);
+  $("meter").style.width = s.into / PER_LEVEL * 100 + "%"; ship.classList.toggle("ready", s.into === PER_LEVEL - 1);
+  if (ship.dataset.look !== look) {
+    ship.dataset.look = look; ship.firstElementChild.innerHTML = pixSvg(crewOf(0).rows, 4, T.outline, crewOf(0)); ship.lastElementChild.innerHTML = pixSvg(rank.rows, 3, "#868e96", rankColors(rank));
+    ship.title = "Play " + T.game.title; ship.setAttribute("aria-label", ship.title);
+  }
+  renderList(); renderRewards();
+  if (refresh) refresh();
+  if (atRow) document.querySelector('.item[data-id="' + atRow.dataset.id + '"] ' + (at.matches(".tick") ? ".tick" : ".what"))?.focus({ preventScroll: true });
+}
+
+// ---- Links in what people write become tappable, shown as a short label of where they go ("📄 Google Doc") ----
+const URL_RE = /(https?:\/\/[^\s<>"]+|www\.[^\s<>"]+\.[^\s<>"]+|mailto:[^\s<>"]+)/gi;
+function linkLabel(url) {
+  if (/^mailto:/i.test(url)) return "✉️ " + decodeURIComponent(url.slice(7).split("?")[0]);
+  let u; try { u = new URL(url); } catch { return "🔗 link"; }
+  const h = u.hostname.replace(/^www\./, ""), p = u.pathname;
+  if (h === "mail.google.com") return "📧 Gmail email";
+  if (/^outlook\.(office|office365|live)\.com$/.test(h)) return "📧 Outlook email";
+  if (h === "docs.google.com") return p.startsWith("/spreadsheets") ? "📊 Google Sheet" : p.startsWith("/presentation") ? "📽️ Google Slides" : p.startsWith("/forms") ? "📋 Google Form" : "📄 Google Doc";
+  if (h === "drive.google.com") return "📁 Drive file";
+  if (h === "calendar.google.com") return "📅 Calendar event";
+  if (/(^|\.)zoom\.us$/.test(h) || h === "meet.google.com" || h === "teams.microsoft.com") return "🎥 Meeting link";
+  if (h === "wa.me" || h.endsWith("whatsapp.com")) return "💬 WhatsApp";
+  if (h.endsWith("notion.so") || h.endsWith("notion.site")) return "📝 Notion page";
+  if (h.endsWith("dropbox.com")) return "📦 Dropbox file";
+  if (h.endsWith("sharepoint.com") || h === "onedrive.live.com") return "📁 OneDrive file";
+  return "🔗 " + h;
+}
+function linkTo(found) {
+  const url = found.replace(/[),.;:!?]+$/, ""), href = /^www\./i.test(url) ? "https://" + url : url, a = el("a", linkLabel(href), "inlink");
+  a.href = href; a.target = "_blank"; a.rel = "noopener"; a.title = href; a.onclick = e => e.stopPropagation(); // opens the link, not the task
+  return { a, length: url.length };
+}
+function linkify(text) {
+  const out = document.createDocumentFragment(); let last = 0;
+  for (const m of text.matchAll(URL_RE)) { const { a, length } = linkTo(m[0]); out.append(text.slice(last, m.index), a); last = m.index + length; }
+  out.append(text.slice(last)); return out;
+}
+const linksIn = text => [...text.matchAll(URL_RE)].map(m => linkTo(m[0]).a);
+
+// Keeps a piece of text in its own reading direction, so Hebrew inside an English line (or the other way round) doesn't mix up the order.
+const apart = text => "\u2068" + text + "\u2069";
+const fromRight = text => /^\P{L}*[\p{Script=Hebrew}\p{Script=Arabic}]/u.test(text); // read from right to left
+
+// ---- Printing: a PDF with the open tasks; Today's get an empty line to write on ----
+const plain = text => cap(text).replace(URL_RE, m => "[" + linkLabel(/^www\./i.test(m) ? "https://" + m : m).replace(/^\S+\s/, "") + "]"); // the PDF's letters have no emoji
+function printModel(which) {
+  const lines = t => [{ text: plain(t.title) + [t.later && t.date && say(t.date, { weekday: "short", month: "short", day: "numeric" }), t.waiting && "waiting for " + t.waiting].filter(Boolean).map(x => " (" + apart(x) + ")").join(""), level: 0 },
+    ...(t.steps || []).filter(s => !s.done).map(s => ({ text: plain(s.text), level: 1 })), ...(t.note ? t.note.split("\n").filter(Boolean).map(n => ({ text: plain(n), level: 1 })) : [])];
+  const out = [], add = (heading, items, notes) => { if (items.length) out.push({ heading: heading + " (" + items.length + ")", items: items.flatMap(lines), notes }); };
+  which.forEach(name => {
+    const later = name === "later", title = later ? "Later" : "Today";
+    if (later) add("Coming up", tasks.filter(t => live(t) && t.later && t.date).sort((a, b) => a.date < b.date ? -1 : 1));
+    add(title, inList(later, ""), !later); sections.forEach(s => add(title + " · " + apart(s.name), inList(later, s.id), !later));
+  });
+  return { date: new Date().toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric", year: "numeric" }), sections: out };
+}
+// ---- Helpers on the printout: thin light-gray outlines only, no fills, to save ink ----
+function pdfHelper(doc, who, pose, x, y, px) {
+  const group = c => c === "." || !c ? "." : "vl".includes(c) ? "v" : c;
+  const at = (i, j) => group(who.rows[j] && who.rows[j][i]);
+  if (T.visor) { const [vx, vy, w, h] = T.visor; doc.setFillColor(228); doc.rect(x + vx * px, y + vy * px, w * px, h * px, "F"); } // a light tint, so it reads as a helmet
+  doc.setLineWidth(.2); doc.setDrawColor(150);
+  // Each edge once: top/left wherever the neighbor differs, bottom/right only against empty space.
+  who.rows.forEach((r, j) => [...r].forEach((c, i) => {
+    const g = group(c); if (g === ".") return;
+    const X = x + i * px, Y = y + j * px;
+    if (at(i, j - 1) !== g) doc.line(X, Y, X + px, Y);
+    if (at(i - 1, j) !== g) doc.line(X, Y, X, Y + px);
+    if (at(i, j + 1) === ".") doc.line(X, Y + px, X + px, Y + px);
+    if (at(i + 1, j) === ".") doc.line(X + px, Y, X + px, Y + px);
+  }));
+  const box = (bx, by, w, h) => doc.rect(x + bx * px, y + by * px, w * px, h * px);
+  const armDown = () => box(-1, 5, 1, 3), armUp = () => box(8, 2, 1, 3.6);
+  if (pose === "wave") { armDown(); armUp(); }
+  if (pose === "flag") {
+    armDown(); armUp();
+    doc.line(x + 9.5 * px, y - 3 * px, x + 9.5 * px, y + 11 * px); box(9.5, -3, 5, 3);
+  }
+  if (pose === "box") { box(-1, 1, 1, 3); armUp(); box(-1, -3.5, 10, 3.5); doc.line(x + 4 * px, y - 3.5 * px, x + 4 * px, y); }
+  if (pose === "laptop") { armDown(); box(8, 5, 2, 1); box(10.5, 2.5, 4, 3); doc.line(x + 10 * px, y + 6 * px, x + 15 * px, y + 6 * px); }
+}
+// One text, wrapped to a width (all in mm). The PDF's own letters are only Latin, so any other text (Hebrew, emoji…) is drawn
+// with the device's letters and added as a picture. Hebrew and Arabic end at the right edge.
+function pdfText(doc, text, width, lineHeight) {
+  const latin = text.replace(/[\u2068\u2069]/g, ""), size = doc.getFontSize() * .3528;
+  if (/^[ -~\u00a0-\u00ff]*$/.test(latin)) {
+    const lines = doc.splitTextToSize(latin, width);
+    return { count: lines.length, put: (x, y) => doc.text(lines, x, y, { lineHeightFactor: lineHeight / size }) };
+  }
+  const K = 12, cv = el("canvas"), ctx = cv.getContext("2d"), lines = [""]; // 12 dots per mm: as sharp as a home printer
+  const font = () => { ctx.font = (doc.getFont().fontStyle === "bold" ? "bold " : "") + size * K + "px Arial, sans-serif"; }, fits = t => ctx.measureText(t.trimEnd()).width <= width * K;
+  font();
+  for (const word of text.match(/\S+\s*/g)) for (const part of fits(word) ? [word] : word) { // a word wider than the page is cut
+    if (!fits(lines.at(-1) + part)) lines.push("");
+    lines[lines.length - 1] += part;
+  }
+  const rtl = fromRight(text), rows = lines.map(l => l.trimEnd()), edge = K / 2; // only as big as the text, so a long list stays quick
+  cv.width = Math.ceil(Math.max(...rows.map(l => ctx.measureText(l).width)) + 2 * edge); cv.height = Math.ceil((rows.length + .5) * lineHeight * K); font(); // a new size resets the letters
+  ctx.direction = rtl ? "rtl" : "ltr"; ctx.fillStyle = doc.getTextColor();
+  rows.forEach((l, i) => ctx.fillText(l, rtl ? cv.width - edge : edge, (i + 1) * lineHeight * K));
+  return { count: rows.length, put: (x, y) => doc.addImage(cv, "PNG", rtl ? x + width - (cv.width - edge) / K : x - edge / K, y - lineHeight, cv.width / K, cv.height / K, undefined, "FAST") };
+}
+function makePdf(model) {
+  const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+  const L = 15, R = 195, TOP = 16, BOTTOM = 283, LH = 4.5, FS = 10.5;
+  let y = TOP;
+  const need = h => { if (y + h > BOTTOM) { doc.addPage(); y = TOP; } };
+  const font = (style, size, gray) => { doc.setFont("helvetica", style); doc.setFontSize(size); doc.setTextColor(gray); };
+  const rule = (x1, x2, gray) => { doc.setDrawColor(gray); doc.setLineWidth(0.2); doc.line(x1, y, x2, y); };
+  // Title with today's date right beside it, then a waving helper
+  font("bold", 14, 20); doc.text("Task Quest", L, y);
+  let hx = L + doc.getTextWidth("Task Quest") + 2.5;
+  font("normal", 12, 90); doc.text("· " + model.date, hx, y);
+  hx += doc.getTextWidth("· " + model.date) + 4;
+  pdfHelper(doc, crewOf(0), "wave", hx, y - 8.6, .8);
+  y += 3; rule(L, R, 190); y += 7;
+  if (!model.sections.length) { font("normal", FS, 110); doc.text("No open tasks.", L, y); }
+  model.sections.forEach(s => {
+    font("bold", 12, 30);
+    const head = pdfText(doc, s.heading, R - L, 5.2); // long headings wrap instead of running off the page
+    need(14 + (head.count - 1) * 5.2);
+    head.put(L, y); y += (head.count - 1) * 5.2 + 2; rule(L, R, 200); y += 5;
+    s.items.forEach(it => {
+      const inset = it.level * 5, x = fromRight(it.text) ? L : L + inset; // steps are set in from the side the text starts on
+      font("normal", FS, it.level ? 70 : 25);
+      const text = pdfText(doc, (it.level ? "- " : "") + it.text, R - L - inset, LH);
+      need(text.count * LH + (s.notes ? 8 : 3));
+      text.put(x, y); y += (text.count - 1) * LH + 1.8;
+      if (s.notes) y += 5.5; // an empty line to write on
+      rule(x, x + R - L - inset, 228); y += 4.6;
+    });
+    y += 3.5;
+  });
+  const pages = doc.getNumberOfPages();
+  for (let i = 1; i <= pages; i++) {
+    doc.setPage(i); font("normal", 7.5, 140); doc.text(i + " / " + pages, (L + R) / 2, 291, { align: "center" });
+    pdfHelper(doc, crewOf(i), ["flag", "box", "laptop"][(i - 1) % 3], R - 14, 284.5, .72); // a different crew member on each page
+  }
+  return doc.output("blob");
+}
+const PDF_LIB = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+function loadPdfLib() {
+  if (window.jspdf) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const sc = document.createElement("script"); sc.src = PDF_LIB;
+    sc.onload = () => window.jspdf ? resolve() : reject(new Error("the PDF library didn’t start"));
+    sc.onerror = () => reject(new Error("couldn’t load the PDF library"));
+    document.head.append(sc);
+  });
+}
+async function print(which) {
+  toast("Making your PDF…");
+  try { await loadPdfLib(); await new Promise(r => setTimeout(r, 50)); saveFile("task-quest-" + today() + ".pdf", makePdf(printModel(which))); }
+  catch (e) { toast("Couldn’t print: " + e.message); }
+}
+
+// ---- A saved copy: everything in one file ({ app, version, exportedAt, collections: { name: { id: fields } } }), and back again ----
+function saveCopy() {
+  saveFile("task-quest-backup-" + today() + ".json", new Blob([JSON.stringify({ app: "task-quest", version: VERSION, exportedAt: new Date().toISOString(), collections: db.all() }, null, 1)], { type: "application/json" }));
+}
+// Only the app's own lists, and only entries that look like entries. Copies made by version 1 are converted.
+function readCopy(text) {
+  const file = JSON.parse(text), from = file.collections, names = file.version === VERSION ? LISTS : ["tasks", "questions", "others", "rewards", "wins", "sections"];
+  if (!from || typeof from.tasks !== "object") throw new Error("not a saved copy");
+  const good = (name, d) => d && typeof d === "object" && (name === "extra" ? typeof d.n === "number" : typeof (name === "tasks" ? d.title : d.text) === "string");
+  const kept = Object.fromEntries(names.map(n => [n, Object.fromEntries(Object.entries(from[n] || {}).filter(([id, d]) => /^[\w-]+$/.test(id) && good(n, d)))]));
+  return file.version === VERSION ? kept : upgrade(kept);
+}
+function openCopy() {
+  const pick = el("input"); pick.type = "file"; pick.accept = ".json,application/json";
+  pick.onchange = async () => {
+    let copy; try { copy = readCopy(await pick.files[0].text()); } catch { return ask("That file isn’t a Task Quest copy. Look for one named “task-quest-backup”.", [["OK", "ok"]]); }
+    const n = l => plural(Object.values(l.tasks).filter(live).length, "open task"), now = db.all();
+    const put = l => { lastLevel = null; try { db.replaceAll(l); } catch (e) { showError(e); } }; // null: a loaded level isn't a level-up
+    ask("Open this copy (" + n(copy) + ")?\nIt replaces everything that’s here now (" + n(now) + ").", [["Open it", "", () => { put(copy); toast("Your copy is open", ["Undo", () => put(now)]); }], ["Cancel", "link"]]);
+  };
+  pick.click();
+}
+
+// ---- Start ----
+const docsOf = snap => snap.docs.map(d => ({ id: d.id, ...d.data() })), oldestFirst = (a, b) => (a.createdAt || 0) - (b.createdAt || 0);
+function init() {
+  $("addBox").maxLength = INPUT_MAX;
+  $("addForm").onsubmit = e => { e.preventDefault(); const text = tidy($("addBox").value); $("addBox").value = ""; if (text) addTask(text); $("addBox").focus(); };
+  $("rewardForm").onsubmit = e => { e.preventDefault(); const text = tidy($("rewardBox").value); $("rewardBox").value = ""; if (text) addReward(text); $("rewardBox").focus(); };
+  $("tabToday").onclick = () => setTab("today"); $("tabLater").onclick = () => setTab("later"); $("tabRewards").onclick = () => setTab("rewards"); $("menuBtn").onclick = openMenu;
+  setTab("today");
+  // The order matters: points and sections first, so the first list drawn has the right level and headings.
+  lists.extra.onSnapshot(snap => { bonus = docsOf(snap).find(x => x.id === "points")?.n || 0; });
+  lists.sections.onSnapshot(snap => { sections = docsOf(snap).sort(oldestFirst).map(s => ({ ...s, name: s.text })); render(); });
+  lists.tasks.onSnapshot(snap => {
+    tasks = docsOf(snap);
+    const { level } = levelAt(finished());
+    if (lastLevel === null) tasks.filter(t => t.trashedAt && Date.now() - t.trashedAt > KEEP_DAYS * DAY).forEach(t => lists.tasks.doc(t.id).delete().catch(() => {})); // once, on opening
+    else if (level > lastLevel) celebrateLevelUp(level);
+    lastLevel = level;
+    moveDue(); render();
+  });
+  lists.rewards.onSnapshot(snap => { rewards = docsOf(snap).sort(oldestFirst); render(); });
+  lists.wins.onSnapshot(snap => { wins = docsOf(snap); render(); });
+  newDay(); welcome();
+}
+
+// ---- The look, and the first visit ----
+function themePicker(first) {
+  const p = ask(first ? "A to-do list where finished tasks earn levels and rewards. Pick a look to start (you can change it later):" : "Pick a look. Your tasks, levels and rewards stay the same.", first ? [] : [["Close", "link"]], first ? "must" : ""), grid = el("div", "", "themes");
+  if (first) p.card.prepend(el("h2", "Welcome to Task Quest"));
+  Object.entries(THEMES).forEach(([id, th]) => {
+    const on = !first && th === T, b = el("button", "", "theme" + (on ? " on" : "")), pair = el("span", "", "pair"), who = { ...th.colors, ...th.crew[0] }, ship = th.ranks[0];
+    b.style.setProperty("--c-bg", th.light.bg); b.style.setProperty("--c-ink", th.light.accent);
+    pair.innerHTML = pixSvg(who.rows || th.helper, 4, th.outline, who) + pixSvg(ship.rows, 3, "#495057", { ...th.colors, ...ship.colors });
+    b.append(pair, el("span", th.name)); b.setAttribute("aria-pressed", on);
+    b.onclick = () => {
+      remember("theme", id);
+      if (first && !rewards.length) addStarters(); // so the first level-up has something to win
+      useTheme(id); crewBg.resize(); render(); p.close(); focusAdd();
+    };
+    grid.append(b);
+  });
+  p.card.lastElementChild.before(grid);
+}
+// An iPhone can erase what a website saved if it isn't opened for a week. An app on the Home Screen is safe from that,
+// but starts empty, so people hear about it before they type anything.
+const iPhoneTab = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
+function welcome() {
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // ask the browser not to clear it when space runs low
+  $("keepNote").hidden = !iPhoneTab; $("keepNote").textContent = "Add Task Quest to your Home Screen, or the iPhone may erase your tasks.";
+  if (savedTheme()) return;
+  if (!iPhoneTab) return themePicker(true);
+  const p = ask("Your tasks are saved on this iPhone. If you skip this, it may erase them when you don’t open Task Quest for a week.", [["Continue here for now", "link", () => themePicker(true)]], "must"), steps = el("ol");
+  ["Tap Share (the square with an arrow).", "Tap “Add to Home Screen”.", "Open Task Quest from its new icon."].forEach(x => steps.append(el("li", x)));
+  p.card.prepend(el("h2", "First, add Task Quest to your Home Screen"), steps);
+}
+// Tap a helper in the background (outside the cards) and it reacts; the pointer turns to a hand over one.
+const crewTarget = e => !e.target.closest("button, a, input, textarea, summary, .card, .modal, .toast");
+document.addEventListener("click", e => { if (crewTarget(e)) crewBg.poke(e.clientX, e.clientY); });
+document.addEventListener("mousemove", e => document.body.classList.toggle("over-crew", crewTarget(e) && !!crewBg.hit(e.clientX, e.clientY)));
+
+// ---- The small game (game.js): from the menu, by tapping the vehicle at the top, or offered after a few quiet minutes. Each look has its own ----
+// Only a still invitation appears; the game runs once someone presses Play. No timer while the app is in the background.
+const IDLE_MS = 3 * 60e3;
+let lastTouch = Date.now(), idleTimer;
+["pointerdown", "pointermove", "keydown", "wheel", "scroll"].forEach(n => addEventListener(n, () => { lastTouch = Date.now(); }, { passive: true, capture: true }));
+// Never on top of something: a pop-up, a celebration or half-typed words.
+const quiet = () => lastLevel !== null && Date.now() - lastTouch >= IDLE_MS && !document.hidden && recall("noGame") !== new Date().toDateString()
+  && !document.querySelector(".modal, .blast, .countdown, .toast") && !typing();
+function watchIdle() {
+  clearTimeout(idleTimer);
+  if (document.hidden) return;
+  if (quiet()) return offerGame(true); // watching goes on once it's closed
+  idleTimer = setTimeout(watchIdle, Math.max(lastTouch + IDLE_MS - Date.now(), 30e3));
+}
+async function offerGame(idle) {
+  try {
+    const game = await import("./game.js");
+    if (idle && !quiet()) return watchIdle(); // someone came back meanwhile
+    game.open({ el, pix, theme: T, hero: crewOf(0) }, idle, off => {
+      if (off) remember("noGame", new Date().toDateString());
+      lastTouch = Date.now(); watchIdle();
+    });
+  } catch { if (idle) idleTimer = setTimeout(watchIdle, IDLE_MS); else toast("The game needs the internet the first time"); }
+}
+$("ship").onclick = () => { if (!document.querySelector(".modal, .blast")) offerGame(false); };
+document.addEventListener("visibilitychange", () => { lastTouch = Date.now(); watchIdle(); });
+watchIdle();
+init();
+</script>
+<script>
+// Installable app: offline support and "Add to Home Screen".
+// Updates arrive by themselves: each time someone comes back to the app, and every 5 minutes while it's on screen, it
+// asks for a newer sw.js (one tiny request, none while it's in the background), and when a new version takes over, the page
+// reloads, waiting while someone is typing, playing or has a pop-up open. Everything saved survives a reload.
+// Typing = any text box on the page has unsaved words in it (saved text doesn't count, nor does an empty box with the cursor).
+const typing = () => [...document.querySelectorAll("input:not([type]),textarea")].some(i => i.value.trim() !== i.defaultValue.trim());
+if ("serviceWorker" in navigator) addEventListener("load", () => {
+  const sw = navigator.serviceWorker, hadOne = !!sw.controller;
+  sw.register("sw.js").then(reg => {
+    const check = () => { if (!document.hidden) reg.update().catch(() => {}); };
+    document.addEventListener("visibilitychange", check);
+    addEventListener("focus", check); // back from another window that didn't cover the app
+    setInterval(check, 5 * 60e3);
+  }).catch(() => {});
+  if (!hadOne) return; // first install: nothing old to replace
+  let reloading = false;
+  const reload = () => { if (reloading || typing() || (!document.hidden && document.querySelector(".pop, .game.on"))) return; reloading = true; location.reload(); };
+  sw.addEventListener("controllerchange", () => {
+    reload();
+    setInterval(reload, 2000); // still busy: try again every 2 seconds (runs only right after an update)
+    document.addEventListener("visibilitychange", reload);
+  });
+});
+</script>
+<script>const shout = m => toast("Problem: " + m); addEventListener("error", e => shout(e.message)); addEventListener("unhandledrejection", e => shout(e.reason && e.reason.message || e.reason));</script>
+</body>
+</html>
