@@ -13,9 +13,13 @@ export const GAMES = { blast, gallop, run, stack, match };
 
 // ---- Space Break: blast the rocks ----
 function blast(g) {
-  const RING = Array.from({ length: 18 }, (_, j) => Array.from({ length: 18 }, (_, i) => { const d = Math.hypot(i - 8.5, j - 8.5); return d > 7.6 && d < 8.8 ? "l" : "."; }).join("")); // the shield
+  // The shield takes 3 hits, and each one turns another third of its ring red, clockwise from the top.
+  const ring = red => Array.from({ length: 18 }, (_, j) => Array.from({ length: 18 }, (_, i) => {
+    const d = Math.hypot(i - 8.5, j - 8.5), turn = (Math.atan2(i - 8.5, 8.5 - j) / Math.PI / 2 + 1) % 1; // 0 = top, .5 = bottom
+    return d > 7.6 && d < 8.8 ? turn * 3 < red ? "X" : "l" : ".";
+  }).join(""));
   const { look, theme, sprite, put, rect, burst } = g, METAL = { R: "#ff6b6b", h: "#ced4da" };
-  const HERO = sprite(g.who.rows, 4, theme.outline, g.who), BIG = sprite(look.rock, 6), SMALL = sprite(look.rock, 4), SHOT = sprite(look.shot, 4), SHIELD = sprite(RING, 4);
+  const HERO = sprite(g.who.rows, 4, theme.outline, g.who), BIG = sprite(look.rock, 6), SMALL = sprite(look.rock, 4), SHOT = sprite(look.shot, 4), SHIELD = [3, 2, 1, 0].map(red => sprite(ring(red), 4, "", { X: "#ff3b3b" })); // by hits left
   const GUN = sprite(look.gun, 4, "", METAL), GUN3 = sprite(look.gun, 4, "", { ...METAL, R: "#ffd43b" }); // gold while the triple blaster lasts
   const GIFT = sprite(theme.prize, 4), GIFT2 = sprite(theme.prize, 4, "", { Y: "#74c0fc", D: "#1c7ed6", r: "#ffffff" }); // a gold gift holds the triple blaster, a blue one a shield
   let hero, shots, rocks, gifts, stars, nextRock, nextShot, nextGift, tripleTill, shield, safeTill;
@@ -28,7 +32,7 @@ function blast(g) {
     },
     reset() {
       hero = { x: g.W / 2, y: g.H - g.low }; shots = []; rocks = []; gifts = [];
-      nextShot = tripleTill = safeTill = 0; nextRock = .6; nextGift = rnd(8, 14); shield = false;
+      nextShot = tripleTill = safeTill = 0; nextRock = .6; nextGift = rnd(8, 14); shield = 0;
     },
     still() {
       hero.y = g.H - 40;
@@ -49,7 +53,7 @@ function blast(g) {
       }
       if ((nextGift -= dt) <= 0) { nextGift = rnd(10, 22); gifts.push({ x: rnd(30, W - 30), y: -20, blue: !shield && Math.random() < .5 }); }
       for (const b of shots) { b.y -= 560 * dt; b.x += b.vx * dt; }
-      for (const p of gifts) { p.y += 110 * dt; if (hits(p, GIFT.w, GIFT.h, hero, HERO.w, HERO.h)) { p.y = 1e4; if (p.blue) shield = true; else tripleTill = time + 7; } }
+      for (const p of gifts) { p.y += 110 * dt; if (hits(p, GIFT.w, GIFT.h, hero, HERO.w, HERO.h)) { p.y = 1e4; if (p.blue) shield = 3; else tripleTill = time + 7; } }
       for (const r of rocks) {
         r.y += r.v * dt; r.x += r.vx * dt;
         if (r.x < 20) r.vx = Math.abs(r.vx); else if (r.x > W - 20) r.vx = -Math.abs(r.vx); // bounces off the sides
@@ -58,9 +62,11 @@ function blast(g) {
           if (r.s === BIG) { r.s = SMALL; continue; } // a big one breaks into a small one
           r.y = 1e4; break;
         }
-        if (hits(r, r.s.w - 10, r.s.h - 10, hero, HERO.w - 20, HERO.h - 8) && time > safeTill) { // only the middle counts: exactly as wide as the blaster reaches
-          if (!shield) { burst(hero, 24, 420, .9, "#ffffff"); burst(hero, 24, 300, .9, "#ff922b"); return g.end(.9, theme.words.bonk); }
-          shield = false; safeTill = time + .8; r.y = 1e4; burst(r, 24, 380, .5, "#74c0fc"); // the shield takes the hit, with a moment to get clear
+        const up = shield || time < safeTill; // whatever touches the ring hits it; without one only the middle counts: exactly as wide as the blaster reaches
+        if (up ? Math.hypot(r.x - hero.x, r.y - hero.y + 6) < 32 + r.s.w / 2 : hits(r, r.s.w - 10, r.s.h - 10, hero, HERO.w - 20, HERO.h - 8)) {
+          if (!up) { burst(hero, 24, 420, .9, "#ffffff"); burst(hero, 24, 300, .9, "#ff922b"); return g.end(.9, theme.words.bonk); }
+          if (shield && !--shield) safeTill = time + .8; // the last hit: all red for a moment to get clear, then gone
+          burst(r, 24, 380, .5, "#74c0fc"); r.y = 1e4;
         }
       }
       shots = shots.filter(b => b.y > -20); rocks = rocks.filter(r => r.y < H + 40); gifts = gifts.filter(p => p.y < H + 40);
@@ -72,7 +78,7 @@ function blast(g) {
       gifts.forEach(p => put(p.blue ? GIFT2 : GIFT, p.x, p.y));
       rocks.forEach(r => put(r.s, r.x, r.y));
       if (g.endAt) return;
-      put(HERO, hero.x, hero.y); if (shield) put(SHIELD, hero.x, hero.y - 6);
+      put(HERO, hero.x, hero.y); if (shield || g.time < safeTill) put(SHIELD[shield], hero.x, hero.y - 6);
       put(g.time < tripleTill ? GUN3 : GUN, hero.x, hero.y - 22 - GUN.h / 2);
     }
   };
