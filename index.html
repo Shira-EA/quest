@@ -37,6 +37,7 @@ button.ok{background:var(--ok);color:var(--on-ok)}
 button.ghost,.chip{background:var(--card);color:var(--text);border-color:var(--border)}
 button.link{background:transparent;color:var(--muted);padding:0 10px;font-weight:500}
 button.icon{flex:none;width:40px;padding:0;background:transparent;color:var(--text);font-size:22px;line-height:1}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .chip{position:relative;height:38px;padding:0 12px;border-radius:19px;font-size:14px}
 .chip.on{background:color-mix(in srgb,var(--accent) 7%,var(--card));border-color:var(--accent);color:var(--accent)}
 .chips{display:flex;flex-wrap:wrap;gap:8px 6px}
@@ -54,7 +55,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 
 /* Top: name and menu, then the level with a helper beside their vehicle (tap them to play) */
 .top{padding:10px 8px 12px 14px}
 .bar{display:flex;align-items:center;justify-content:space-between}
-button#menuBtn{letter-spacing:1px;font-weight:800}
+#menuBtn .ico{width:25px;height:25px}
 .level{display:flex;align-items:flex-end;gap:12px;padding-right:6px}
 .level b{font-size:15px;line-height:1.3}
 .meter{height:10px;margin:7px 0 3px;border-radius:5px;background:var(--line);overflow:hidden}
@@ -78,7 +79,7 @@ form.add input{height:48px;border-radius:12px}
 form.add button{flex:none;height:48px;border-radius:12px}
 #addTo{margin:-2px 0 12px}
 
-/* A task: a circle to tick it, and the rest opens it */
+/* A task: a circle to tick it, a bin to delete it, and the rest opens it */
 .group{margin:16px 4px 7px;font-size:14px;font-weight:700;color:var(--muted);overflow-wrap:anywhere}
 .item{display:flex;align-items:center;min-height:56px;border-top:1px solid var(--line);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .item:first-child{border-top:0}
@@ -89,14 +90,16 @@ button.tick{flex:none;align-self:stretch;width:52px;height:auto;padding:0;backgr
 .tick:not(.on):active .o{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 25%,var(--card))}
 .what{flex:1;min-width:0;padding:11px 14px 11px 0;border-radius:6px}
 .title{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-weight:600;line-height:1.35;color:var(--title)}
+.open .what{padding-right:2px}
 .what .small{margin-top:2px;overflow-wrap:anywhere}
 .what .who{color:var(--accent);font-weight:600}
 .item.done .title{font-weight:500;color:var(--muted);text-decoration:line-through}
 .item.new .o{animation:tick .35s ease-out}
 @keyframes tick{0%{transform:scale(.5)}60%{transform:scale(1.2)}}
 .open,.open .tick~*{cursor:pointer}
-@media (hover:hover){.open:hover{background:color-mix(in srgb,var(--accent) 4%,transparent)}
-.moves::after{content:"⋮⋮";padding:0 14px 0 4px;color:transparent;font-weight:900;cursor:grab}.moves:hover::after{color:var(--muted)}}
+button.bin{order:1;align-self:stretch;width:46px;height:auto;border-radius:13px;color:var(--muted)} /* order: after the ⋮⋮ */
+@media (hover:hover){button.bin:hover{color:var(--bad)}.open:hover{background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.moves::after{content:"⋮⋮";padding:0 2px 0 4px;color:transparent;font-weight:900;cursor:grab}.moves:hover::after{color:var(--muted)}}
 .dragging{opacity:.4}
 .dropline{height:4px;border-radius:2px;background:var(--accent)}
 .empty{padding:16px 14px;font-size:15px;color:var(--muted)}
@@ -134,8 +137,12 @@ a.inlink{display:inline-block;max-width:100%;margin:0 2px;padding:0 7px;border-r
 input.newstep{border-style:dashed}
 .newstep::placeholder{color:var(--accent);font-weight:600}
 .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-button.danger{margin:14px 0 0 -10px;color:var(--bad);font-weight:600}
-@media (hover:hover){button.danger:hover{color:var(--bad);text-decoration:underline}}
+/* Delete and Save stay in view; what's being typed never hides behind them, and neither do they behind a message */
+.foot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));display:flex;gap:8px;margin:18px -18px calc(-18px - env(safe-area-inset-bottom,0px));padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
+.foot button{flex:1;height:44px}
+.foot button.ghost{color:var(--bad)}
+.modal-card:has(.foot){scroll-padding:60px 0 84px}
+body:has(.foot) .toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 /* The menu */
 button.entry{display:flex;justify-content:flex-start;gap:14px;width:100%;height:auto;min-height:54px;padding:9px 4px;border-radius:0;border-top:1px solid var(--line);background:transparent;color:var(--text);font-size:16px;text-align:left}
 .entry>span:first-child{flex:none;width:28px;font-size:21px;text-align:center}
@@ -220,7 +227,7 @@ body.over-crew{cursor:pointer}
 <body>
 <main>
   <header class="card top">
-    <div class="bar"><h1>Task Quest</h1><button class="icon" id="menuBtn" title="Menu" aria-label="Menu">···</button></div>
+    <div class="bar"><h1>Task Quest</h1><button class="icon" id="menuBtn" title="Menu" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 4.8L10.4 1.9L13.6 1.9L13.8 4.8L15.8 5.7L18 3.7L20.3 6L18.3 8.2L19.2 10.2L22.1 10.4L22.1 13.6L19.2 13.8L18.3 15.8L20.3 18L18 20.3L15.8 18.3L13.8 19.2L13.6 22.1L10.4 22.1L10.2 19.2L8.2 18.3L6 20.3L3.7 18L5.7 15.8L4.8 13.8L1.9 13.6L1.9 10.4L4.8 10.2L5.7 8.2L3.7 6L6 3.7L8.2 5.7Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></div>
     <div class="level">
       <div class="grow"><b id="levelName"></b><div class="small" id="levelLeft"></div><div class="meter"><div id="meter" style="width:0"></div></div></div>
       <button id="ship"><span class="pal"></span><span class="ride"></span></button>
@@ -677,10 +684,11 @@ function nextDay(t) {
   if (t.repeat === "week") while (dateOf(day).getDay() !== t.weekday) day = plusDays(day, 1);
   return day;
 }
-let lastTick = 0, fresh = ""; // fresh: the task just ticked, for a little bounce
+let lastTap = 0, fresh = ""; // fresh: the task just ticked, for a little bounce
+const doubleTap = () => Date.now() - lastTap < 400 || !(lastTap = Date.now()); // it shouldn't also tick or delete the task that moved up under the finger
 function finish(t) {
-  if (Date.now() - lastTick < 400) return; // a double tap shouldn't tick the task that moved up under the finger
-  lastTick = Date.now(); fresh = t.id;
+  if (doubleTap()) return;
+  fresh = t.id;
   const before = levelAt(finished()), now = levelAt(finished() + 1), next = t.repeat && db.newId();
   if (next) {
     const { id, doneAt, ...copy } = t;
@@ -700,7 +708,7 @@ function restoreDone(id) {
   if (next && live(next) && next.later && next.date) { Object.assign(back, { repeat: next.repeat, weekday: next.weekday ?? null }); lists.tasks.doc(next.id).delete().catch(showError); }
   update(t, back);
 }
-function bin(t) { update(t, { trashedAt: Date.now() }); toast("Task deleted", ["Undo", () => update(t, { trashedAt: null })]); }
+function bin(t) { if (doubleTap()) return; update(t, { trashedAt: Date.now() }); toast("Task deleted", ["Undo", () => update(t, { trashedAt: null })]); }
 // Tasks whose day has come move to the top of Today: when the app opens, when someone comes back to it, and at midnight.
 function moveDue() {
   const due = tasks.filter(t => live(t) && t.later && t.date && t.date <= today()).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.order - b.order), top = onTop(false);
@@ -787,6 +795,7 @@ function circle(on, label, tap) {
   b.onclick = e => { e.stopPropagation(); tap(b); };
   return b;
 }
+const BIN = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
 
 // ---- A task, opened ----
 function openTask(id) {
@@ -832,12 +841,14 @@ function openTask(id) {
   const waiting = field(t.waiting, "Waiting for", v => set({ waiting: v || null }), 60); waiting.placeholder = "Type a name, if it depends on them"; part("Waiting for someone?", waiting);
   const note = field(t.note, "Note", v => set({ note: v || null }), 4000, true), links = el("div", "", "links"); note.placeholder = "Anything to remember"; part("Note", note, links);
 
-  // Section, place in the list, delete
+  // Section, place in the list
   const where = sections.length ? chips([["", "No section"], ...sections.map(c => [c.id, c.name])], v => { if (v !== catOf(t)) set({ cat: v || null, order: onTop(!!t.later) }); }, "Section") : null;
   if (where) part("Section", where);
   const up = el("button", "↑ Move up", "chip"), down = el("button", "↓ Move down", "chip"), moves = el("div", "", "chips"); up.onclick = () => moveBy(t, -1); down.onclick = () => moveBy(t, 1); moves.append(up, down);
   const place = part("Place in the list (or hold the task and drag it)", moves);
-  const del = el("button", "Delete this task", "link danger"); del.onclick = () => { s.close(); bin(find(id)); }; s.card.append(del);
+  // Everything is saved already: Save only closes, for people who look for it
+  const foot = el("div", "", "foot"), del = el("button", "Delete", "ghost"), save = el("button", "Save", "ok"); del.insertAdjacentHTML("afterbegin", BIN); foot.append(del, save); s.card.append(foot);
+  del.onclick = () => { s.close(); bin(find(id)); }; save.onclick = s.close;
 
   function sync() {
     t = find(id); if (!t || !live(t)) return s.close();
@@ -951,7 +962,7 @@ function renderRewards() {
 let drag = null, dropped = 0;
 document.addEventListener("touchmove", e => { if (drag) e.preventDefault(); }, { passive: false }); // the page doesn't scroll along
 function dragStart(e, row, t) {
-  if (e.button || e.target.closest(".tick, a")) return;
+  if (e.button || e.target.closest("button, a")) return;
   const mouse = e.pointerType === "mouse", line = el("div", "", "dropline"), timer = mouse ? 0 : setTimeout(begin, 350);
   function begin() { drag = row; row.classList.add("dragging"); if (navigator.vibrate) navigator.vibrate(10); }
   const move = ev => {
@@ -1010,6 +1021,7 @@ function row(t, moves, withSection) {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openTask(t.id); }
     if (moves && e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); moveBy(t, e.key === "ArrowUp" ? -1 : 1); }
   };
+  const del = el("button", "", "icon bin"); del.innerHTML = BIN; del.title = "Delete"; del.setAttribute("aria-label", "Delete: " + text); del.onclick = e => { e.stopPropagation(); bin(t); }; r.append(del);
   if (moves) { r.onpointerdown = e => dragStart(e, r, t); r.oncontextmenu = e => { if (drag) e.preventDefault(); }; }
   return r;
 }

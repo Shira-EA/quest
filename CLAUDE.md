@@ -5,7 +5,7 @@ Live at https://shira-ea.github.io/quest/ (GitHub Pages, `main` of Shira-EA/ques
 It began as a copy of a private team app. Never bring anything back from there: no real names, tasks, emails, accounts or keys.
 
 - `index.html` the app. `themes.js` every look's words, colors and drawings. `game.js` the frame all small games share and `games.js` the games (loaded only when one opens). `store.js` saving, what a task looks like, and the conversion from version 1. `sw.js` offline and updates.
-- **Simple first.** A task shows a circle to tick it and one small line at most; everything else is behind a tap on it. Everything that isn't about tasks is in the menu (···). Before adding a button to the list or a tab, ask if it can live there instead.
+- **Simple first.** A task shows a circle to tick it, a bin to delete it and one small line at most; everything else is behind a tap on it. Everything that isn't about tasks is in the menu (the gear). Before adding a button to the list or a tab, ask if it can live there instead.
 - **Words**: plain and the same everywhere: Today, Later, Done, Steps, Restore, Delete. No XP, no work jargon. The app is in English; what people type can be any language (`dir="auto"`).
 - **Data** stays on the person's own device (`localStorage`, one entry per list, keys start with `quest.`). Nothing is sent anywhere. Never rename or reshape a saved list without converting what people already have: raise `VERSION` in `store.js`, extend `upgrade`, and keep old saved copies opening.
 - **Dates and repeats**: a task with a date waits in Later and moves to the top of Today on its day (`moveDue`: on opening, on coming back, at midnight). Ticking a repeating task makes a copy with the next date; restoring it takes that copy away again.
