@@ -1,6 +1,6 @@
 // Offline support: keep the app and the libraries it loads, so Task Quest opens without a connection.
 // Raise the number with every release: that's how installed apps notice an update.
-const CACHE = "quest-v3";
+const CACHE = "quest-v4";
 const SHELL = ["./", "./index.html", "./themes.js", "./store.js", "./game.js", "./games.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 // The host lets browsers reuse files for 10 minutes, which would hand an update the old copy.
 // So the app's own files always skip that: "reload" on install, and a quick freshness check (no-cache) on every fetch.
